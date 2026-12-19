@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline
 @media(max-width:860px){.marquee-text{font-size:19px;animation-duration:9.5s}}
 .layout{display:grid;grid-template-columns:284px minmax(0,1fr) 258px;min-height:calc(100vh - var(--marquee-h))}
 aside{position:sticky;top:var(--marquee-h);height:calc(100vh - var(--marquee-h));padding:20px 18px;background:rgba(22,3,8,.68);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.35) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-aside.left{border-right:1px solid var(--line)}
+aside.left{border-right:1px solid var(--line);background:#000;backdrop-filter:none}
 aside.right{border-left:1px solid var(--line);overflow:hidden;padding:22px 14px}
 @media(max-width:1240px){.layout{grid-template-columns:244px minmax(0,1fr) 224px}aside{padding:22px 14px}aside.right{padding:18px 12px}}
 .brand{font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:600;letter-spacing:.24em;color:var(--yellow);text-transform:uppercase;border-bottom:1px solid var(--hair);padding-bottom:12px;flex:0 0 auto}
