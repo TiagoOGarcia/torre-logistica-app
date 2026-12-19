@@ -11,6 +11,7 @@
 <style>
 *{box-sizing:border-box}
 :root{--yellow:#FFB300;--red:#E30613;--ink:#fff8ec;--muted:#d9b8ba;--faint:#b98f93;
+ --marquee-h:calc(42px + env(safe-area-inset-top,0px));
  --line:rgba(255,179,0,.18);--hair:rgba(255,255,255,.09);
  --panel:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.032));
  --shadow:0 12px 32px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.07)}
@@ -20,13 +21,28 @@ body{margin:0;font-family:Archivo,system-ui,-apple-system,sans-serif;color:var(-
  radial-gradient(820px 420px at 88% -12%,rgba(227,6,19,.28),transparent 62%),
  radial-gradient(640px 460px at -12% 24%,rgba(255,179,0,.10),transparent 58%),
  linear-gradient(155deg,#3d0611 0%,#26050e 52%,#180309 100%);min-height:100vh;background-attachment:fixed;
+ padding-top:var(--marquee-h);
  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button,input{font:inherit}
 button{min-height:44px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 ::selection{background:rgba(255,179,0,.35)}
-.layout{display:grid;grid-template-columns:284px minmax(0,1fr) 258px;min-height:100vh}
-aside{position:sticky;top:0;height:100vh;padding:20px 18px;background:rgba(22,3,8,.68);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.35) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* letreiro fixo no topo, acima de menu, conteúdo e barra direita */
+.top-marquee{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--marquee-h);
+ overflow:hidden;background:linear-gradient(90deg,#2b030c 0%,#7a0a18 28%,#a30d1d 50%,#7a0a18 72%,#2b030c 100%);
+ border-bottom:2px solid var(--yellow);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.top-marquee::before{content:"";position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:50%;
+ background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0));pointer-events:none}
+.marquee-text{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 21px);white-space:nowrap;
+ font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700;letter-spacing:.08em;
+ text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);
+ transform:translate(-50%,-50%);animation:marquee-loop 16s linear infinite;will-change:transform}
+.marquee-text b{color:var(--yellow);font-weight:700}
+/* entra pela direita, rola até sumir no canto esquerdo e reaparece na direita */
+@keyframes marquee-loop{from{transform:translate(50vw,-50%)}to{transform:translate(calc(-50vw - 100%),-50%)}}
+@media(max-width:860px){.marquee-text{font-size:19px;animation-duration:9.5s}}
+.layout{display:grid;grid-template-columns:284px minmax(0,1fr) 258px;min-height:calc(100vh - var(--marquee-h))}
+aside{position:sticky;top:var(--marquee-h);height:calc(100vh - var(--marquee-h));padding:20px 18px;background:rgba(22,3,8,.68);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.35) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 aside.left{border-right:1px solid var(--line)}
 aside.right{border-left:1px solid var(--line);overflow:hidden;padding:22px 14px}
 @media(max-width:1240px){.layout{grid-template-columns:244px minmax(0,1fr) 224px}aside{padding:22px 14px}aside.right{padding:18px 12px}}
@@ -286,6 +302,7 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
 <link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
+<div class="top-marquee" aria-label="Novo Atacarejo, o Melhor Disparado"><span class="marquee-text" aria-hidden="true"><b>Novo Atacarejo</b>, o Melhor Disparado</span></div>
 <div class="layout">
 <aside class="left">
   <div class="brand">Novo Atacarejo<strong>Dash Dinâmico</strong></div>
