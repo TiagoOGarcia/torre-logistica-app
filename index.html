@@ -1137,10 +1137,12 @@ function agruparCarregamentos(cars){
    HR INICIAL da planilha (a menor das lojas da placa, via
    agruparCarregamentos); sem HR INICIAL, não cronometra. Só conta
    carregamento EM CONFERÊNCIA / PARA CONFERIR / AGUARDANDO com
-   conferente lançado. Dispensado no X não volta para o mesmo
-   carregamento nesta sessão enquanto continuar estourado; some
-   sozinho quando o carregamento chega em BDV/LIBERADO. */
-var alertDismissed={};   /* chave do carregamento -> true (só nesta sessão) */
+   conferente lançado. O aviso repete de hora em hora até entregar:
+   single nos marcos 01:00, 02:00, 03:00...; conjugado em 01:30,
+   02:30, 03:30... Fechar no X dispensa só o aviso daquele marco;
+   no marco seguinte o popup sobe de novo. Some de vez quando o
+   carregamento chega em BDV/LIBERADO. */
+var alertDismissed={};   /* chave do carregamento -> marco dispensado (min, só nesta sessão) */
 var alertShownKeys='';
 function alertasTempoExpedicao(){
   var d=expData();if(!d||!d.cars)return [];
@@ -1157,9 +1159,12 @@ function alertasTempoExpedicao(){
     if(elapsed>960)return;             /* HR INICIAL no futuro ou operação antiga */
     var limite=g.conjugado?90:60;
     if(elapsed<=limite)return;
+    /* marco atual: limite + 1h a cada hora cheia passada dele
+       (single 60,120,180...; conjugado 90,150,210...) */
+    var marco=limite+60*Math.floor((elapsed-limite-1)/60);
     out.push({key:(d.data||g.data)+'|'+(g.placa||g.titulo),
       conferente:g.conferentes,lojas:g.lojas,placa:g.placa,
-      conjugado:g.conjugado,limite:limite,elapsed:elapsed,
+      conjugado:g.conjugado,marco:marco,elapsed:elapsed,
       hr_inicial:g.hr_inicial});
   });
   out.sort(function(a,b){return b.elapsed-a.elapsed});
@@ -1178,8 +1183,13 @@ function renderAlertasExpedicao(){
   overdue.forEach(function(a){overdueKeys[a.key]=1});
   Object.keys(alertDismissed).forEach(function(k){
     if(!overdueKeys[k])delete alertDismissed[k]});
-  var visible=overdue.filter(function(a){return !alertDismissed[a.key]});
-  var sig=visible.map(function(a){return a.key}).join('\n');
+  /* dispensado no X some só até o próximo marco: quando o marco
+     avança (mais 1h sem entregar), o popup volta a subir */
+  var visible=overdue.filter(function(a){
+    return !(alertDismissed[a.key]>=a.marco)});
+  /* marco na assinatura: ao virar a hora do marco, remonta o popup
+     (texto "Passou HH:MM hora." novo + animação de entrada) */
+  var sig=visible.map(function(a){return a.key+'@'+a.marco}).join('\n');
   if(sig===alertShownKeys){
     /* mesmos popups: só atualiza o tempo decorrido, sem remontar
        (não rouba o foco do botão fechar a cada checagem) */
@@ -1200,10 +1210,11 @@ function renderAlertasExpedicao(){
      +'<div class="time-alert-head"><span class="time-alert-tag">🚨 Tempo estourado</span>'
      +'<span class="time-alert-kind">'+(a.conjugado?'Conjugado':'Single loja')+'</span>'
      +'<button class="time-alert-close" data-dismiss-alert="'+esc(a.key)+'" '
+     +'data-dismiss-marco="'+a.marco+'" '
      +'aria-label="Dispensar alerta de '+esc(a.conferente)+'">×</button></div>'
      +'<p>Conferente: <b>&quot;'+esc(a.conferente)+'&quot;</b></p>'
      +'<p>Carregamento <b>&quot;'+esc(carregamento)+'&quot;</b></p>'
-     +'<p class="over">🚨 Passou '+fmtClock(a.limite)+' hora.</p>'
+     +'<p class="over">🚨 Passou '+fmtClock(a.marco)+' hora.</p>'
      +'<div class="elapsed"><span>Tempo decorrido: <b data-elapsed-key="'+esc(a.key)+'">'
      +fmtClock(a.elapsed)+'</b></span>'
      +(a.hr_inicial?'<span>Início (HR INICIAL): <b>'+esc(a.hr_inicial)+'</b></span>':'')
@@ -1211,7 +1222,8 @@ function renderAlertasExpedicao(){
   }).join('');
   stack.querySelectorAll('[data-dismiss-alert]').forEach(function(b){
     b.addEventListener('click',function(){
-      alertDismissed[b.getAttribute('data-dismiss-alert')]=true;
+      alertDismissed[b.getAttribute('data-dismiss-alert')]
+        =+b.getAttribute('data-dismiss-marco');
       renderAlertasExpedicao();
     })});
 }
@@ -1529,7 +1541,8 @@ setInterval(function(){
 },60000);
 /* popup de tempo estourado: além de cada atualização dos dados
    (render chama renderAlertasExpedicao), confere a cada minuto
-   para o alerta subir na hora em que o limite é cruzado */
+   para o alerta subir na hora em que cada marco é cruzado
+   (repete de hora em hora até o carregamento chegar em BDV/LIBERADO) */
 setInterval(function(){
   if(document.hidden)return;
   renderAlertasExpedicao();
