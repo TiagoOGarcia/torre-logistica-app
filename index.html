@@ -47,10 +47,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline
 aside{position:sticky;top:var(--marquee-h);height:calc(100vh - var(--marquee-h));height:calc(100dvh - var(--marquee-h));padding:20px 18px;background:rgba(22,3,8,.68);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.35) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 /* menu esquerdo: preto puro #000 na coluna inteira, altura toda da tela
    (inclusive a área vazia abaixo dos itens), opaco por cima do degradê
-   vinho do body — sem degradê, sem translucidez, sem blur */
+   vinho do body — sem degradê, sem translucidez, sem blur.
+   Travado igual à barra direita (tempo da operação): sticky abaixo do
+   letreiro, altura da tela e rolagem própria interna quando o menu +
+   calendário passam da altura — visível o tempo todo ao rolar a página */
 aside.left{border-right:1px solid var(--line);background:#000;background-color:#000;background-image:none;
  backdrop-filter:none;-webkit-backdrop-filter:none;align-self:start;z-index:2;
- min-height:calc(100vh - var(--marquee-h));min-height:calc(100dvh - var(--marquee-h))}
+ position:sticky;top:var(--marquee-h);
+ height:calc(100vh - var(--marquee-h));height:calc(100dvh - var(--marquee-h));
+ min-height:calc(100vh - var(--marquee-h));min-height:calc(100dvh - var(--marquee-h));
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 aside.right{border-left:1px solid var(--line);overflow-y:auto;overflow-x:hidden;padding:22px 14px;overscroll-behavior:contain}
 @media(max-width:1240px){aside{padding:18px 14px}aside.right{padding:18px 12px}
  .brand strong{font-size:26px}nav button{font-size:14px;padding:9px 11px}
@@ -343,13 +349,21 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .bar-row{grid-template-columns:minmax(104px,160px) 1fr 34px}
 }
 @media(max-width:860px){
- .layout{grid-template-columns:1fr}
+ .layout{display:flex;flex-direction:column}
  aside{position:static;height:auto;padding:14px 14px 16px;gap:12px;overflow:visible}
- aside.left{border-right:0;border-bottom:1px solid var(--line);background:#000;background-color:#000;background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;min-height:0}
+ /* celular: a barra inteira (menu + calendário) é alta demais para
+    travar sem cobrir o dash, então quem fica travada no topo, visível
+    o tempo todo ao rolar, é a faixa do menu (tópicos e subtemas);
+    marca e calendário rolam com a página, logo acima do dash */
+ aside.left{display:contents;position:static;height:auto;min-height:0;overflow:visible}
  aside.right{border-left:0;border-top:1px solid var(--line);overflow:visible;padding:14px}
- .brand{padding-bottom:12px}
+ .brand{background:#000;padding:14px 14px 12px}
  .brand strong{font-size:26px;display:block;margin-left:0}
- nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  position:sticky;top:var(--marquee-h);z-index:900;background:#000;
+  padding:10px 14px 12px;border-bottom:1px solid var(--line);
+  box-shadow:0 10px 24px rgba(0,0,0,.45)}
+ #calendar{background:#000;padding:2px 14px 16px;border-bottom:1px solid var(--line)}
  .nav-group{gap:6px;min-width:0}
  /* subtemas sempre visíveis, sem ativar o tópico antes */
  nav button.sub{margin-left:0;padding:7px 4px;font-size:11px;text-align:center;min-height:44px;line-height:1.25;background:rgba(255,255,255,.04);border-color:var(--hair);overflow-wrap:anywhere}
@@ -454,11 +468,16 @@ var loading={flv:false,pereciveis:false,expedicao:false};
 var nav=document.getElementById('nav'),app=document.getElementById('app');
 /* histórico: selDate = 'dd/mm/aaaa' de um dia passado escolhido no
    calendário; null = ao vivo (hoje, tempo real, padrão ao abrir).
-   Os dados do dia escolhido vêm das linhas antigas das próprias
-   planilhas (guardadas em live[id].rows a cada leitura) — sem banco novo. */
+   As planilhas não guardam os dias passados, então cada dia tem uma
+   cópia guardada ao lado da página, em historico/AAAA-MM-DD.json
+   (índice em historico/index.json). Se a planilha ao vivo ainda tiver
+   linhas da data escolhida, usa as linhas ao vivo; senão, a cópia. */
 var selDate=null;
 var calCursor=null;          /* {y,m} mês exibido no calendário */
 var histCache={};
+var histIndex={datas:{},sig:''};  /* datas com cópia guardada (chave aaaammdd) */
+var histIndexLoading=false;
+var histDays={};             /* 'aaaa-mm-dd' -> {status,rows,at} da cópia do dia */
 function isHist(){return !!selDate}
 
 /* ---------- utilidades ---------- */
@@ -477,6 +496,17 @@ function keyToDateStr(k){return pad(k%100)+'/'+pad(Math.floor(k/100)%100)+'/'+Ma
 function todayKeySP(){var p=spParts(new Date());return (+p.year)*10000+(+p.month)*100+(+p.day)}
 function parseDateStr(s){s=String(s||'').trim();var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m){var y=+m[3];if(y<100)y+=2000;return pad(+m[1])+'/'+pad(+m[2])+'/'+y}
   m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return pad(+m[3])+'/'+pad(+m[2])+'/'+m[1];return ''}
+function isoFromDateStr(s){var p=String(s||'').split('/');return p[2]+'-'+p[1]+'-'+p[0]}
+function dateSP(d){var p=spParts(d);return p.day+'/'+p.month+'/'+p.year}
+/* "atualizado_em" da cópia guardada: aceita ISO (com ou sem fuso) e
+   dd/mm/aaaa hh:mm; sem horário reconhecível, fica sem hora conhecida */
+function parseAtualizadoEm(s){
+  if(s==null||s==='')return null;
+  var txt=String(s).trim(),m=txt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m)return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0));
+  var d=new Date(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(txt)?txt.replace(' ','T'):txt);
+  return isNaN(d.getTime())||d.getFullYear()<2020?null:d;
+}
 
 /* resposta gviz (table.cols/table.rows) -> linhas de texto, mesmo formato que o CSV dava:
    1ª linha = rótulos das colunas; célula pode ser null; prefere c.f (formatado:
@@ -767,23 +797,107 @@ function mapExpedicao(rows,targetKey){
       tempo_min:duracaoMin(x.hr_inicial,x.hr_final)}})
   };
 }
-/* conjunto exibido na tela: ao vivo = última leitura de hoje;
-   histórico = mesma leitura, filtrada pela data escolhida */
-function dataset(id){
-  var d=live[id];if(!d)return null;
-  if(!selDate)return d;
-  var ck=id+'|'+selDate+'|'+d.at.getTime();
-  if(histCache[ck])return histCache[ck];
+/* ---------- cópia guardada de cada dia (pasta historico/) ----------
+   Ao lado da página no GitHub Pages:
+   - historico/index.json: {"datas":["2026-12-19",...],"atualizado_em":"..."}
+   - historico/AAAA-MM-DD.json: {"data":"2026-12-19","atualizado_em":"...",
+     "planilhas":{"flv":{"header":[...],"rows":[[...]]},...}}
+   rows são as células na ordem das colunas da planilha e header é a
+   primeira linha — remontando [header].concat(rows), a leitura fica
+   idêntica à ao vivo (mapFLV/mapPereciveis/mapExpedicao). */
+function fetchHistoricoJSON(path){
+  if(!window.fetch)return Promise.reject(new Error('fetch indisponível'));
+  return fetch(path,{cache:'no-store'}).then(function(r){
+    if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e}
+    return r.json();
+  });
+}
+function fetchHistIndex(){
+  if(histIndexLoading)return;
+  histIndexLoading=true;
+  fetchHistoricoJSON('historico/index.json').then(function(data){
+    var datas=(data&&Array.isArray(data.datas))?data.datas:[];
+    var set={},lista=[];
+    datas.forEach(function(iso){
+      var m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return;
+      set[(+m[1])*10000+(+m[2])*100+(+m[3])]=1;lista.push(iso);
+    });
+    var sig=lista.sort().join(',');
+    if(sig!==histIndex.sig){histIndex={datas:set,sig:sig};renderCalendar()}
+  }).catch(function(){
+    /* sem pasta historico ao lado da página (ex.: prévia): o calendário
+       segue só com os dias que ainda estão nas planilhas */
+  }).then(function(){histIndexLoading=false});
+}
+function snapshotRows(sheet){
+  if(!sheet||!Array.isArray(sheet.rows))return null;
+  function txt(v){return v==null?'':String(v)}
+  var header=Array.isArray(sheet.header)?sheet.header:[];
+  var rows=[header.map(txt)];
+  sheet.rows.forEach(function(r){if(Array.isArray(r))rows.push(r.map(txt))});
+  return rows;
+}
+function loadHistDay(iso,force){
+  var cur=histDays[iso];
+  if(cur&&(cur.status==='loading'||cur.status==='ok'))return;
+  if(cur&&!force)return;   /* missing/error: só tenta de novo se pedido */
+  histDays[iso]={status:'loading'};
+  fetchHistoricoJSON('historico/'+iso+'.json').then(function(data){
+    if(!data||!data.planilhas||typeof data.planilhas!=='object')
+      throw new Error('cópia guardada em formato inesperado');
+    var rows={};
+    Object.keys(SHEETS).forEach(function(id){rows[id]=snapshotRows(data.planilhas[id])});
+    histDays[iso]={status:'ok',rows:rows,at:parseAtualizadoEm(data.atualizado_em)};
+  }).catch(function(e){
+    histDays[iso]={status:(e&&e.status===404)?'missing':'error'};
+  }).then(function(){
+    if(selDate&&isoFromDateStr(selDate)===iso)renderKeepSearch();
+  });
+}
+/* conjunto exibido na tela: ao vivo = última leitura de hoje; histórico =
+   linhas da data escolhida ainda na planilha ao vivo, ou a cópia guardada
+   daquele dia; sem linhas e sem cópia = dia vazio (sem programação).
+   Retorna null enquanto a cópia do dia (ou a planilha) ainda está vindo. */
+function buildHistDataset(id,rows,at,fonte,atKnown){
   var out;
   if(id==='expedicao'){
-    var e=mapExpedicao(d.rows||[],dateKeyFromStr(selDate));
-    out={cars:e.cars,exp:e,at:d.at,dateStr:selDate,hist:true};
+    var e=mapExpedicao(rows||[],dateKeyFromStr(selDate));
+    out={cars:e.cars,exp:e};
   }else{
-    var cars=(id==='flv'?mapFLV(d.rows||[],selDate):mapPereciveis(d.rows||[],selDate));
-    out={cars:cars,at:d.at,dateStr:selDate,hist:true};
+    out={cars:(id==='flv'?mapFLV(rows||[],selDate):mapPereciveis(rows||[],selDate))};
   }
-  if(Object.keys(histCache).length>12)histCache={};
-  histCache[ck]=out;
+  out.at=at;out.dateStr=selDate;out.hist=true;out.fonte=fonte;out.atKnown=!!atKnown;
+  return out;
+}
+function dataset(id){
+  var d=live[id];
+  if(!selDate)return d||null;
+  var iso=isoFromDateStr(selDate),day=histDays[iso];
+  if(!day){loadHistDay(iso);day=histDays[iso]}
+  var ck=id+'|'+selDate+'|'+(d?d.at.getTime():0)+'|'
+    +(day?day.status+(day.at?day.at.getTime():''):'-');
+  if(histCache[ck])return histCache[ck];
+  var out=null;
+  if(d&&d.rows){
+    var daPlanilha=buildHistDataset(id,d.rows,d.at,'planilha',true);
+    var temLinhas=(id==='expedicao'?daPlanilha.exp.total_lojas>0:daPlanilha.cars.length>0);
+    if(temLinhas)out=daPlanilha;
+  }
+  if(!out&&day&&day.status==='ok'&&day.rows&&day.rows[id])
+    out=buildHistDataset(id,day.rows[id],day.at||(d?d.at:new Date()),'historico',!!day.at);
+  if(!out&&day&&day.status!=='loading'){
+    /* sem cópia deste dia (ou cópia sem esta planilha) e sem linhas
+       da data na planilha: sem programação neste dia */
+    if(d)out=buildHistDataset(id,[],d.at,'sem-dados',true);
+    else if(liveErr[id]&&day.status==='ok')
+      out=buildHistDataset(id,[],day.at||new Date(),'sem-dados',!!day.at);
+    /* sem leitura ao vivo ainda (e sem erro): espera a planilha,
+       que pode ainda ter as linhas da data */
+  }
+  if(out){
+    if(Object.keys(histCache).length>24)histCache={};
+    histCache[ck]=out;
+  }
   return out;
 }
 function expData(){var d=dataset('expedicao');return d?d.exp:null}
@@ -841,10 +955,14 @@ function fetchSheet(id){
     liveErr[id]='Não consegui ler a planilha agora ('+(e&&e.message?e.message:e)+').';
   }).then(function(){
     loading[id]=false;
-    var ae=document.activeElement,wasQ=ae&&ae.id==='q',pos=wasQ?ae.selectionStart:0;
-    render();
-    if(wasQ){var n=document.getElementById('q');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+    renderKeepSearch();
   });
+}
+/* render sem perder o foco/cursor da busca, quando ela está em uso */
+function renderKeepSearch(){
+  var ae=document.activeElement,wasQ=ae&&ae.id==='q',pos=wasQ?ae.selectionStart:0;
+  render();
+  if(wasQ){var n=document.getElementById('q');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
 }
 
 /* ---------- cálculos do recebimento ---------- */
@@ -1019,7 +1137,7 @@ function renderSideFunnel(){
   el.innerHTML='<section class="panel side-funnel"><h2>Tempo da <span>Operação</span></h2><div class="fsub">'+esc(sub)+'</div>'
    +'<div class="funnel-empty">'+(liveErr[id]
       ?'<div><b>Erro de leitura.</b><br>'+esc(liveErr[id])+'</div>'
-      :'<div class="spin"></div><div>Lendo a planilha…</div>')
+      :'<div class="spin"></div><div>'+(isHist()?'Buscando o histórico guardado…':'Lendo a planilha…')+'</div>')
    +'</div></section>'+funnelFoot();
 }
 function tools(statuses,placeholder){
@@ -1031,7 +1149,10 @@ function bindTools(){
   if(q)q.addEventListener('input',function(){state.q=q.value;var pos=q.selectionStart;render();
     var n=document.getElementById('q');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});
   app.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListener('click',function(){state.filter=b.dataset.filter;render()})});
-  app.querySelectorAll('[data-retry]').forEach(function(b){b.addEventListener('click',function(){fetchSheet(b.dataset.retry)})});
+  app.querySelectorAll('[data-retry]').forEach(function(b){b.addEventListener('click',function(){
+    fetchSheet(b.dataset.retry);
+    if(isHist())loadHistDay(isoFromDateStr(selDate),true);
+  })});
   app.querySelectorAll('[data-sort-tempos]').forEach(function(b){b.addEventListener('click',function(){state.sortTempos=b.dataset.sortTempos;render()})});
   app.querySelectorAll('[data-sort-prod]').forEach(function(b){b.addEventListener('click',function(){state.sortProd=b.dataset.sortProd;render()})});
   app.querySelectorAll('[data-geral]').forEach(function(b){b.addEventListener('click',function(){state.view='geral';state.q='';render();window.scrollTo(0,0)})});
@@ -1065,12 +1186,19 @@ function topbar(id,subHtml,titleOverride){
 }
 
 function leituraTxt(dd){
-  return isHist()?'histórico de '+selDate+' · lido da planilha às '+clockSP(dd.at)
-    :'leitura de '+todaySP()+' às '+clockSP(dd.at);
+  if(!isHist())return 'leitura de '+todaySP()+' às '+clockSP(dd.at);
+  if(dd.fonte==='historico')return 'cópia guardada de '+selDate
+    +(dd.atKnown?' · guardada em '+dateSP(dd.at)+' às '+clockSP(dd.at):'');
+  if(dd.fonte==='planilha')return 'linhas de '+selDate+' ainda na planilha · lido às '+clockSP(dd.at);
+  return 'sem cópia guardada e sem linhas de '+selDate+' na planilha';
 }
 function footerTxt(dd,extra){
   if(isHist())return '<footer>Histórico de '+selDate+(extra?' · '+extra:'')
-    +' · dados das linhas antigas da planilha, sem atualização automática. Toque em <b>Ao vivo</b> para voltar ao tempo real.</footer>';
+    +' · '+(dd.fonte==='historico'
+      ?'dados da cópia guardada deste dia'+(dd.atKnown?', guardada em '+dateSP(dd.at)+' às '+clockSP(dd.at):'')
+      :dd.fonte==='planilha'?'linhas deste dia ainda na planilha'
+      :'sem cópia guardada e sem linhas deste dia na planilha')
+    +', sem atualização automática. Toque em <b>Ao vivo</b> para voltar ao tempo real.</footer>';
   return '<footer>Lendo ao vivo da planilha a cada 60s.'+(extra?' '+extra+' ·':'')
     +' Última leitura: '+todaySP()+' às '+clockSP(dd.at)+'.</footer>';
 }
@@ -1079,10 +1207,14 @@ function footerTxt(dd,extra){
 function renderRecebimento(id){
   var d=dataset(id),isFLV=(id==='flv');
   if(!d){
-    app.innerHTML=topbar(id,'Lendo a planilha…')
+    app.innerHTML=topbar(id,isHist()?'Buscando o histórico guardado…':'Lendo a planilha…')
      +(liveErr[id]
-       ?'<div class="alert"><div><b>Erro de leitura.</b> '+esc(liveErr[id])+'</div><button data-retry="'+id+'">Tentar de novo</button></div>'
-       :'<section class="panel"><div class="loading"><div class="spin"></div>Buscando o último preenchimento da planilha…</div></section>');
+       ?'<div class="alert"><div><b>Erro de leitura.</b> '+esc(liveErr[id])
+         +(isHist()?' E não achei cópia guardada de '+selDate+'.':'')
+         +'</div><button data-retry="'+id+'">Tentar de novo</button></div>'
+       :'<section class="panel"><div class="loading"><div class="spin"></div>'
+         +(isHist()?'Buscando a cópia guardada de '+selDate+'…':'Buscando o último preenchimento da planilha…')
+         +'</div></section>');
     bindTools();return;
   }
   var cars=d.cars,c=compute(cars,refMinFor(cars)),counts=c.counts;
@@ -1092,7 +1224,7 @@ function renderRecebimento(id){
   var html=topbar(id,'<b>'+c.presentes+' carros presentes</b> de '+cars.length+' programados · '+c.recebidos+' recebidos.');
   if(liveErr[id])html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr[id])+' Mostrando a leitura das '+clockSP(d.at)+'.</div><button data-retry="'+id+'">Tentar de novo</button></div>';
   if(!cars.length)html+=isHist()
-    ?'<div class="notice"><b>Sem programação neste dia.</b> Nenhum carro com data de '+selDate+' na planilha.</div>'
+    ?'<div class="notice"><b>Sem programação neste dia.</b> Nenhum carro com data de '+selDate+' na cópia guardada nem na planilha.</div>'
     :'<div class="notice"><b>Sem programação hoje.</b> Nenhum carro com data de hoje ('+todaySP()+') na planilha até agora.</div>';
 
   var kpiItems=[['Total Programado',cars.length],['Carros Presentes',c.presentes],
@@ -1424,7 +1556,7 @@ function renderExpedicao(){
   var pct=d.total_carregamentos?Math.round((c['LIBERADO']||0)/d.total_carregamentos*100):0;
   var html=topbar('expedicao','<b>'+d.total_lojas+' lojas</b> em '+d.total_carregamentos+' carregamentos · operação de '+esc(d.data)+'.');
   if(liveErr.expedicao)html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr.expedicao)+' Mostrando a leitura das '+clockSP(dd.at)+'.</div><button data-retry="expedicao">Tentar de novo</button></div>';
-  if(!d.total_lojas)html+='<div class="notice"><b>Sem programação'+(isHist()?' neste dia':'')+'.</b> Nenhuma loja lançada para a operação de '+esc(d.data)+' na planilha'+(isHist()?'.':' até agora. A operação começa às 14:00.')+'</div>';
+  if(!d.total_lojas)html+='<div class="notice"><b>Sem programação'+(isHist()?' neste dia':'')+'.</b> Nenhuma loja lançada para a operação de '+esc(d.data)+(isHist()?' na cópia guardada nem na planilha.':' na planilha até agora. A operação começa às 14:00.')+'</div>';
   html+=kpis([['Carregamentos',d.total_carregamentos],['Total de Lojas',d.total_lojas],
     ['Liberados',c['LIBERADO']||0,'green'],['Em Conferência',c['EM CONFERÊNCIA']||0],
     ['Pendentes',d.carr_pendentes,d.carr_pendentes?'red':'white','Para conferir / aguardando'],
@@ -1484,10 +1616,14 @@ function renderExpedicao(){
 /* ---------- subtemas: tempos e produtividade ---------- */
 function liveGate(id,title){
   if(dataset(id))return false;
-  app.innerHTML=topbar(id,'Lendo a planilha…',title)
+  app.innerHTML=topbar(id,isHist()?'Buscando o histórico guardado…':'Lendo a planilha…',title)
    +(liveErr[id]
-     ?'<div class="alert"><div><b>Erro de leitura.</b> '+esc(liveErr[id])+'</div><button data-retry="'+id+'">Tentar de novo</button></div>'
-     :'<section class="panel"><div class="loading"><div class="spin"></div>Buscando o último preenchimento da planilha…</div></section>');
+     ?'<div class="alert"><div><b>Erro de leitura.</b> '+esc(liveErr[id])
+       +(isHist()?' E não achei cópia guardada de '+selDate+'.':'')
+       +'</div><button data-retry="'+id+'">Tentar de novo</button></div>'
+     :'<section class="panel"><div class="loading"><div class="spin"></div>'
+       +(isHist()?'Buscando a cópia guardada de '+selDate+'…':'Buscando o último preenchimento da planilha…')
+       +'</div></section>');
   bindTools();return true;
 }
 function sortChips(attr,opts,cur){
@@ -1657,7 +1793,9 @@ var NAV_ICONS={
 function renderNav(){
   nav.innerHTML=Object.keys(SHEETS).map(function(id){
     var s=SHEETS[id],small;
+    var diaHist=isHist()?histDays[isoFromDateStr(selDate)]:null;
     if(loading[id])small='atualizando…';
+    else if(diaHist&&diaHist.status==='loading')small='buscando histórico…';
     else if(isHist())small='histórico · '+selDate.slice(0,5);
     else if(live[id])small='ao vivo · '+clockSP(live[id].at);
     else if(liveErr[id])small='erro de leitura';
@@ -1684,12 +1822,14 @@ function renderNav(){
 var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho',
   'Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var availCache={sig:'',set:{}};
-/* dias com alguma linha nas planilhas (ponto verde no calendário) */
+/* dias com ponto verde no calendário: datas com cópia guardada
+   (historico/index.json) e dias que ainda têm linhas nas planilhas */
 function datasComDados(){
-  var sig=Object.keys(SHEETS).map(function(id){
+  var sig=histIndex.sig+'|'+Object.keys(SHEETS).map(function(id){
     return live[id]?live[id].at.getTime():0}).join('|');
   if(availCache.sig===sig)return availCache.set;
   var set={},anoAtual=+spParts(new Date()).year;
+  Object.keys(histIndex.datas).forEach(function(k){set[k]=1});
   Object.keys(SHEETS).forEach(function(id){
     var rows=(live[id]&&live[id].rows)||[];
     for(var i=1;i<rows.length;i++){
@@ -1703,13 +1843,21 @@ function datasComDados(){
   return set;
 }
 function scrollParaDash(){
-  if(window.innerWidth<=860)window.scrollTo(0,Math.max(0,app.offsetTop-52));
+  if(window.innerWidth>860)return;
+  /* desconta o letreiro e a faixa do menu travada no topo do celular,
+     para o começo do dash não ficar escondido atrás dela */
+  var navH=nav?nav.offsetHeight:0;
+  window.scrollTo(0,Math.max(0,app.offsetTop-52-navH));
 }
 function selecionarData(key){
   if(key>=todayKeySP()){goLive();return}   /* hoje = ao vivo */
+  var jaSelecionada=(selDate===keyToDateStr(key));
   selDate=keyToDateStr(key);
   state.q='';state.filter='TODOS';
-  /* garante as três planilhas lidas para o histórico de todas as telas */
+  /* busca a cópia guardada do dia (reclicar no mesmo dia tenta de novo
+     se ela não tinha vindo) e garante as três planilhas lidas */
+  loadHistDay(isoFromDateStr(selDate),jaSelecionada);
+  fetchHistIndex();
   Object.keys(SHEETS).forEach(function(id){if(!live[id])fetchSheet(id)});
   render();
   scrollParaDash();
@@ -1723,12 +1871,21 @@ function goLive(){
   var p=spParts(new Date());
   calCursor={y:+p.year,m:+p.month-1};
   state.q='';state.filter='TODOS';
+  fetchHistIndex();
   render();
   scrollParaDash();
   fetchSheet(state.screen);
 }
 function renderCalendar(){
   var el=document.getElementById('calendar');if(!el)return;
+  /* remontar o calendário não rouba o foco de quem está navegando nele */
+  var ae=document.activeElement,focoSel=null;
+  if(ae&&el.contains&&el.contains(ae)){
+    if(ae.dataset&&ae.dataset.key)focoSel='.cal-day[data-key="'+ae.dataset.key+'"]';
+    else if(ae.hasAttribute&&ae.hasAttribute('data-cal-prev'))focoSel='[data-cal-prev]';
+    else if(ae.hasAttribute&&ae.hasAttribute('data-cal-next'))focoSel='[data-cal-next]';
+    else if(ae.id==='cal-live')focoSel='#cal-live';
+  }
   var p=spParts(new Date()),anoHoje=+p.year,mesHoje=+p.month-1;
   if(!calCursor)calCursor={y:anoHoje,m:mesHoje};
   var y=calCursor.y,m=calCursor.m;
@@ -1742,7 +1899,7 @@ function renderCalendar(){
     var k=y*10000+(m+1)*100+d,futuro=k>tk;
     cells+='<button class="cal-day'+(k===tk?' today':'')+(k===selKey?' selected':'')+'"'
      +' data-key="'+k+'"'+(futuro?' disabled':'')
-     +' aria-label="'+pad(d)+'/'+pad(m+1)+'/'+y+(k===tk?' (hoje)':'')+'"'
+     +' aria-label="'+pad(d)+'/'+pad(m+1)+'/'+y+(k===tk?' (hoje)':(comDados[k]?' (com dados guardados)':''))+'"'
      +' aria-pressed="'+(k===selKey)+'">'+d
      +(comDados[k]?'<span class="cal-dot"></span>':'')+'</button>';
   }
@@ -1763,8 +1920,9 @@ function renderCalendar(){
    +'<small>'+(isHist()?'voltar para hoje, em tempo real':'tempo real · atualiza a cada 60s')+'</small></button>'
    +'<p class="cal-hint">'+(isHist()
       ?'Você está vendo <b>'+selDate+'</b>. Toque em outro dia ou em <b>Ao vivo</b>.'
-      :'Toque num dia para ver como foi a operação. <b>Ponto verde</b> = dia com dados na planilha.')
+      :'Toque num dia para ver como foi a operação. <b>Ponto verde</b> = dia com histórico guardado.')
    +'</p></div>';
+  if(focoSel){var fb=el.querySelector(focoSel);if(fb&&!fb.disabled)fb.focus()}
   el.querySelector('[data-cal-prev]').addEventListener('click',function(){
     calCursor.m--;if(calCursor.m<0){calCursor.m=11;calCursor.y--}
     renderCalendar();
@@ -1793,11 +1951,14 @@ function render(){
   renderAlertasExpedicao();
 }
 render();
+fetchHistIndex();   /* pontos verdes dos dias com cópia guardada */
 fetchSheet('flv');
 fetchSheet('pereciveis');
 fetchSheet('expedicao');
 setInterval(function(){
-  if(document.hidden||isHist())return;   /* auto-refresh só no ao vivo */
+  if(document.hidden)return;
+  fetchHistIndex();   /* dia novo guardado entra no calendário sozinho */
+  if(isHist())return;   /* auto-refresh das planilhas só no ao vivo */
   fetchSheet(state.screen);
 },60000);
 /* popup de tempo estourado: além de cada atualização dos dados
@@ -1809,7 +1970,9 @@ setInterval(function(){
   renderAlertasExpedicao();
 },60000);
 document.addEventListener('visibilitychange',function(){
-  if(!document.hidden&&!isHist())fetchSheet(state.screen);
+  if(document.hidden)return;
+  fetchHistIndex();
+  if(!isHist())fetchSheet(state.screen);
 });
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body>
