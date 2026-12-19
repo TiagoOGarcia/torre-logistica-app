@@ -49,12 +49,6 @@ nav button.sub::before{content:"";position:absolute;left:11px;top:50%;width:6px;
 nav button.sub:hover{color:#fff;background:rgba(255,255,255,.05);border-color:var(--hair)}
 nav button.sub.active{background:rgba(255,179,0,.15);color:#ffd166;border-color:rgba(255,179,0,.45);box-shadow:none}
 nav button.sub.active::before{background:var(--yellow);box-shadow:0 0 8px rgba(255,179,0,.8)}
-/* Print: sempre visível embaixo de cada tópico, destacado com ícone de impressora */
-nav button.sub-print{display:flex;align-items:center;gap:8px;padding-left:12px;font-weight:800;color:#ffd166;background:rgba(255,179,0,.09);border-color:rgba(255,179,0,.45)}
-nav button.sub-print::before{display:none}
-nav button.sub-print:hover{color:#ffe9a8;background:rgba(255,179,0,.16);border-color:rgba(255,179,0,.75)}
-nav button.sub-print.active{background:rgba(255,179,0,.22);color:#fff3c4;border-color:var(--yellow)}
-.print-ico{flex:0 0 auto;width:17px;height:17px;display:block}
 .lbl-short{display:none}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39e58c;box-shadow:0 0 8px rgba(57,229,140,.8);margin-right:7px;vertical-align:1px}
 .dot.off{background:#ff5964;box-shadow:0 0 8px rgba(255,89,100,.8)}
@@ -216,57 +210,6 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .loading{display:flex;align-items:center;justify-content:center;gap:14px;padding:38px 10px;color:var(--muted);font-size:15px;text-align:center}
 .spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,179,0,.22);border-top-color:var(--yellow);animation:sp 0.8s linear infinite;flex:0 0 auto}
 @keyframes sp{to{transform:rotate(360deg)}}
-/* tela Print: reproduz o print do WhatsApp nas mesmas proporções da imagem
-   divulgada (FLV/Perecíveis 2518px de largura de projeto; Expedição 1548px).
-   Tamanhos em cqw = fração da largura da folha, então a folha escala como uma
-   imagem: no celular ocupa a largura da tela sem esticar nem achatar; no
-   desktop fica centralizada. "Ampliar" fixa uma largura maior com rolagem
-   horizontal para ler, mantendo as proporções. */
-.print-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.print-tools .backlink{margin-bottom:0}
-.print-fit{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:18px;scrollbar-width:thin}
-.print-sheet{container-type:inline-size;background:#fff;color:#141414;overflow:hidden;
- box-shadow:0 16px 40px rgba(0,0,0,.38);margin:0 auto;width:100%;max-width:980px;
- font-family:"DejaVu Sans",Arial,Helvetica,sans-serif}
-.print-fit.ampliado .print-sheet{margin:0}
-.print-fit.ampliado .print-sheet.receb{width:1280px;max-width:none}
-.print-fit.ampliado .print-sheet.exp{width:980px;max-width:none}
-.print-title{background:#112a4a;color:#fff;white-space:nowrap;overflow:hidden;box-sizing:border-box}
-.print-title b{display:block;font-weight:700;line-height:1.15}
-.print-title span{color:#c8dcf0;line-height:1.2}
-.print-scroll table{border-collapse:collapse;table-layout:fixed;width:100%;line-height:1.12}
-.print-scroll th{background:#e6eef5;color:#112a4a;border:1px solid #788ca0;text-align:left;
- font-weight:700;white-space:nowrap;overflow:hidden;vertical-align:top;box-sizing:border-box}
-.print-scroll td{border:1px solid #c8d2dc;vertical-align:top;overflow-wrap:anywhere;box-sizing:border-box}
-.print-scroll tbody tr:nth-child(even) td{background:#f8fafc}
-.print-scroll td.st{font-weight:700}
-.print-scroll td.c,.print-scroll th.c{text-align:center}
-.print-scroll tr.top3 td{background:#fff8dc}
-.print-scroll tr.total td{background:#e6eef5;color:#112a4a;font-weight:700}
-.print-sec{background:#112a4a!important;color:#fff;font-weight:700}
-.print-prod-title{background:#112a4a;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;box-sizing:border-box}
-.print-foot{color:#5a5a5a}
-.print-empty{color:#5a5a5a;text-align:center}
-/* recebimento: projeto 2518 x (96 título + 64 cabeçalho + 72/linha + produtividade) */
-.print-sheet.receb .print-title{height:3.813cqw;padding:.874cqw .953cqw 0}
-.print-sheet.receb .print-title b{font-size:1.589cqw}
-.print-sheet.receb .print-title span{font-size:1.033cqw}
-.print-sheet.receb .print-scroll{padding:.318cqw .953cqw 0}
-.print-sheet.receb th{height:2.542cqw;padding:.794cqw .397cqw 0;font-size:.874cqw}
-.print-sheet.receb td{height:2.859cqw;padding:.397cqw;font-size:.953cqw}
-.print-sheet.receb .print-prod-title{height:2.542cqw;margin:1.43cqw .953cqw 0;
- padding:.556cqw .794cqw 0;font-size:1.112cqw}
-.print-sheet.receb .print-prod th{height:2.145cqw;padding:.556cqw .477cqw 0}
-.print-sheet.receb .print-prod td{height:1.827cqw;padding:.357cqw .477cqw 0}
-.print-sheet.receb .print-foot{padding:1.033cqw .953cqw 1.43cqw;font-size:.874cqw}
-/* expedição: projeto 1548 x (96 título + 64 cabeçalho + 56 seção + 60/linha) */
-.print-sheet.exp .print-title{height:6.202cqw;padding:1.421cqw 1.55cqw 0}
-.print-sheet.exp .print-title b{font-size:2.326cqw}
-.print-sheet.exp .print-title span{font-size:1.68cqw}
-.print-sheet.exp .print-scroll{padding:.517cqw 1.55cqw 1.55cqw}
-.print-sheet.exp th{height:4.134cqw;padding:1.292cqw .646cqw 0;font-size:1.421cqw}
-.print-sheet.exp td{height:3.876cqw;padding:1.034cqw .646cqw 0;font-size:1.486cqw;white-space:nowrap;overflow:hidden}
-.print-sheet.exp td.print-sec{height:3.618cqw;padding:.904cqw .646cqw 0;font-size:1.55cqw}
 footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;padding-top:14px;border-top:1px solid var(--hair)}
 @media(max-width:1100px){
  .grid2{grid-template-columns:1fr}
@@ -281,11 +224,9 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .brand strong{font-size:26px;display:block;margin-left:0}
  nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .nav-group{gap:6px;min-width:0}
- /* todos os subtemas (incl. Print) sempre visíveis, sem ativar o tópico antes */
+ /* subtemas sempre visíveis, sem ativar o tópico antes */
  nav button.sub{margin-left:0;padding:7px 4px;font-size:11px;text-align:center;min-height:44px;line-height:1.25;background:rgba(255,255,255,.04);border-color:var(--hair);overflow-wrap:anywhere}
  nav button.sub::before{display:none}
- nav button.sub-print{justify-content:center;padding-left:4px;color:#ffd166;background:rgba(255,179,0,.10);border-color:rgba(255,179,0,.5)}
- .print-ico{width:15px;height:15px}
  .nav-main{flex-direction:column;gap:6px;text-align:center}
  .nav-ico{width:30px;height:30px;border-radius:8px}
  .lbl-full{display:none}
@@ -326,8 +267,7 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .mapwrap{grid-template-columns:1fr;gap:12px}
  .map-legend{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
 }
-/* telas baixas: menu compacto para os três "Print" caberem sem rolar
-   (e o menu continua rolável se ainda assim não couber) */
+/* telas baixas: menu compacto (e o menu continua rolável se não couber) */
 @media(min-width:861px) and (max-height:780px){
  aside{padding:14px 16px;gap:10px}
  .brand{padding-bottom:9px}
@@ -365,7 +305,7 @@ var SHEETS = {
   expedicao:{label:'Expedição FLV',short:'Expedição FLV',title:'Status Expedição de FLV',
     sheetId:'1EzngMLvRLyUgfcEVASOSDYTiRvXuwrkGxSvS-1nQ8a0',sheetName:'Status Expedição'}
 };
-var state={screen:'flv',view:'geral',q:'',filter:'TODOS',sortTempos:'maior',sortProd:'producao',printZoom:false};
+var state={screen:'flv',view:'geral',q:'',filter:'TODOS',sortTempos:'maior',sortProd:'producao'};
 var live={flv:null,pereciveis:null,expedicao:null};       // {cars, at:Date, dateStr}
 var liveErr={flv:'',pereciveis:'',expedicao:''};
 var loading={flv:false,pereciveis:false,expedicao:false};
@@ -545,9 +485,6 @@ function mapExpedicao(rows){
     if(conf==='ARKIMEDON')conf='ARKIMEDSON';
     all.push({key:yy*10000+mm*100+dd,data:pad(dd)+'/'+pad(mm)+'/'+yy,
       loja:cell(r,1),placa:cell(r,4).toUpperCase(),conferente:conf,
-      data_print:cell(r,0),placa_print:cell(r,4),
-      conferente_print:(norm(cell(r,7))==='ARKIMEDON'?'ARKIMEDSON':cell(r,7)),
-      status_print:cell(r,11),
       status_norm:norm(cell(r,11)),
       hr_inicial:parseTimeLoose(cell(r,ixIni)),hr_final:parseTimeLoose(cell(r,ixFin))});
   }
@@ -666,8 +603,6 @@ function mapExpedicao(rows){
         (allLib?'14:00 → último liberado':'14:00 → agora'))},
     cars:day.map(function(x){return {data:x.data,loja:x.loja,placa:x.placa,
       conferente:x.conferente,status_raw:disp(x.status_norm),
-      data_print:x.data_print,placa_print:x.placa_print,
-      conferente_print:x.conferente_print,status_print:x.status_print,
       hr_inicial:x.hr_inicial==null?'':fmtClock(x.hr_inicial),
       hr_final:x.hr_final==null?'':fmtClock(x.hr_final),
       tempo_min:duracaoMin(x.hr_inicial,x.hr_final)}})
@@ -890,7 +825,6 @@ function bindTools(){
   app.querySelectorAll('[data-sort-tempos]').forEach(function(b){b.addEventListener('click',function(){state.sortTempos=b.dataset.sortTempos;render()})});
   app.querySelectorAll('[data-sort-prod]').forEach(function(b){b.addEventListener('click',function(){state.sortProd=b.dataset.sortProd;render()})});
   app.querySelectorAll('[data-geral]').forEach(function(b){b.addEventListener('click',function(){state.view='geral';state.q='';render();window.scrollTo(0,0)})});
-  app.querySelectorAll('[data-print-zoom]').forEach(function(b){b.addEventListener('click',function(){state.printZoom=!state.printZoom;render()})});
   var rb=document.getElementById('btn-refresh');
   if(rb)rb.addEventListener('click',function(){fetchSheet(state.screen)});
 }
@@ -1065,6 +999,64 @@ function mapaRegioes(porRegiao){
    +'aria-label="Mapa de Pernambuco, Paraíba e Alagoas com o percentual de carregamentos liberados por região">'
    +paths+'</svg><div class="map-legend">'+legend+'</div></div>';
 }
+/* carregamento = placa: conjugado (2+ lojas na mesma placa) fica num bloco
+   só em todas as listas da Expedição — "Loja 01 / Loja 02 / Loja 03 - Placa XXX",
+   lojas em ordem de código. Sem placa válida, cada loja é um bloco.
+   Hora finalizada vem SOMENTE da HR FINAL (a maior das lojas); tempo total
+   só com HR INICIAL e HR FINAL lançadas. Status do bloco = status do
+   carregamento (100% liberado / BDV / menos avançado), igual aos KPIs. */
+function agruparCarregamentos(cars){
+  var map={},ordem=[];
+  cars.forEach(function(x,idx){
+    var placaOk=!!x.placa&&x.placa.charAt(0)!=='#';
+    var key=placaOk?'P:'+norm(x.placa):'S:'+idx;
+    var g=map[key];
+    if(!g){g=map[key]={placa:placaOk?x.placa:'',lojas:[],lojasVistas:{},
+      conferentes:{},regioes:{},statuses:{},todasLiberadas:true,
+      data:x.data||'',inis:[],finais:[]};ordem.push(g)}
+    if(norm(x.status_raw)!=='LIBERADO')g.todasLiberadas=false;
+    g.statuses[x.status_raw]=(g.statuses[x.status_raw]||0)+1;
+    var lk=norm(x.loja);
+    if(x.loja&&!g.lojasVistas[lk]){g.lojasVistas[lk]=1;g.lojas.push(x.loja)}
+    if(x.conferente)g.conferentes[x.conferente]=1;
+    g.regioes[regiaoDe(x.loja)]=1;
+    var ini=parseHM(x.hr_inicial),fin=parseHM(x.hr_final);
+    if(ini!=null)g.inis.push(ini);
+    if(fin!=null)g.finais.push(fin);
+  });
+  function codLoja(nome){var m=String(nome||'').match(/^\s*(\d+)/);return m?+m[1]:9999}
+  var ORDER={'AGUARDANDO VEICULO':0,'PARA CONFERIR':1,'EM CONFERENCIA':2,'LIBERADO':3};
+  function ordSt(st){var o=ORDER[norm(st)];return o==null?1:o}
+  return ordem.filter(function(g){return g.lojas.length}).map(function(g){
+    g.lojas.sort(function(a,b){return codLoja(a)-codLoja(b)||a.localeCompare(b)});
+    /* operação vira a meia-noite: horário pequeno junto de horário
+       grande é do dia seguinte */
+    function ajusta(lista){
+      var temGrande=lista.some(function(o){return o>=720});
+      return lista.map(function(v){return v<720&&temGrande?v+1440:v});
+    }
+    var inisAdj=ajusta(g.inis);
+    var iniMin=inisAdj.length?Math.min.apply(null,inisAdj):null;
+    var finsAdj=g.finais.map(function(fin){
+      var a=fin;
+      if(iniMin!=null){while(a<iniMin)a+=1440}
+      else if(fin<720&&g.finais.some(function(o){return o>=720}))a+=1440;
+      return a});
+    var finAdj=finsAdj.length?Math.max.apply(null,finsAdj):null;
+    var tempo=(iniMin!=null&&finAdj!=null&&finAdj-iniMin<=960)?finAdj-iniMin:null;
+    var sts=Object.keys(g.statuses),status;
+    if(g.todasLiberadas)status='LIBERADO';
+    else if(sts.some(function(st){return norm(st)==='BDV'}))status='BDV';
+    else status=sts.slice().sort(function(a,b){return ordSt(a)-ordSt(b)})[0]||'—';
+    return {titulo:g.lojas.join(' / ')+' - Placa '+(g.placa||'—'),
+      lojas:g.lojas,placa:g.placa,conjugado:g.lojas.length>1,
+      conferentes:Object.keys(g.conferentes).join(' / '),
+      regioes:Object.keys(g.regioes).join(' / '),data:g.data,
+      status:status,statuses:g.statuses,todasLiberadas:g.todasLiberadas,
+      iniMin:iniMin,hr_inicial:iniMin==null?'':fmtClock(iniMin%1440),
+      hr_final:finAdj==null?'':fmtClock(finAdj%1440),tempo_min:tempo};
+  });
+}
 function renderExpedicao(){
   if(liveGate('expedicao'))return;
   var dd=live.expedicao,d=dd.exp,c=d.counts_carr;
@@ -1104,16 +1096,32 @@ function renderExpedicao(){
   html+=mainCol;
   var statuses=['LIBERADO','EM CONFERÊNCIA','PARA CONFERIR','AGUARDANDO VEÍCULO','BDV']
     .filter(function(s){return (d.counts[s]||0)>0});
-  var rows=filtered(d.cars,['loja','placa','conferente','status_raw'],'status_raw');
-  html+='<section class="panel"><h2>Lojas da <span>expedição</span></h2>'
+  /* um bloco por carregamento: conjugado junto, no mesmo bloco */
+  var grupos=agruparCarregamentos(d.cars),qExp=norm(state.q);
+  var rows=grupos.filter(function(g){
+    if(state.filter!=='TODOS'&&!Object.keys(g.statuses).some(function(s){return norm(s)===norm(state.filter)}))return false;
+    if(!qExp)return true;
+    return norm(g.titulo).indexOf(qExp)>-1||norm(g.placa).indexOf(qExp)>-1
+      ||norm(g.conferentes).indexOf(qExp)>-1
+      ||Object.keys(g.statuses).some(function(s){return norm(s).indexOf(qExp)>-1});
+  });
+  html+='<section class="panel"><h2>Carregamentos <span>da expedição</span></h2>'
    +tools(statuses,'Buscar loja, placa ou conferente…')
-   +'<p class="count">Mostrando '+rows.length+' de '+d.cars.length+' lojas · operação de '+esc(d.data)+' · leitura às '+clockSP(dd.at)+'</p>'
-   +(rows.length?'<div class="rows">'+rows.map(function(x){
-      return '<div class="row"><div><div class="name">'+esc(x.loja)+'</div><div class="meta">'+regiaoDe(x.loja)+' · Placa '+esc(x.placa||'—')+'</div></div>'
-       +'<div class="meta">Conferente<br><b>'+esc(x.conferente||'—')+'</b></div>'
-       +'<div class="meta">'+esc(x.data)+'</div>'
-       +'<div><span class="pill '+pillClass(x.status_raw)+'">'+esc(x.status_raw)+'</span></div></div>'}).join('')+'</div>'
-     :'<div class="empty">Nenhuma loja encontrada com esse filtro.</div>')
+   +'<p class="count">Mostrando '+rows.length+' de '+grupos.length+' carregamentos · '+d.cars.length+' lojas · operação de '+esc(d.data)+' · leitura às '+clockSP(dd.at)+'</p>'
+   +(rows.length?'<div class="rows">'+rows.map(function(g){
+      var sts=Object.keys(g.statuses);
+      var pills=sts.length>1
+        ?sts.map(function(s){return '<span class="pill '+pillClass(s)+'">'+esc(s)+' ×'+g.statuses[s]+'</span>'}).join('')
+        :'<span class="pill '+pillClass(g.status)+'">'+esc(g.status)+'</span>';
+      var finTxt=g.hr_final?' · Finalizado às '+esc(g.hr_final)
+        :(g.todasLiberadas?' · sem hora final lançada':'');
+      return '<div class="row"><div><div class="name">'+esc(g.titulo)+'</div>'
+       +'<div class="meta">'+esc(g.regioes)
+       +(g.conjugado?' · Conjugado '+g.lojas.length+' lojas':'')+finTxt+'</div></div>'
+       +'<div class="meta">Conferente<br><b>'+esc(g.conferentes||'—')+'</b></div>'
+       +'<div class="meta">'+esc(g.data)+'</div>'
+       +'<div style="display:flex;flex-wrap:wrap;gap:6px">'+pills+'</div></div>'}).join('')+'</div>'
+     :'<div class="empty">Nenhum carregamento encontrado com esse filtro.</div>')
    +'</section><footer>Lendo ao vivo da planilha a cada 60s. Operação de '+esc(d.data)+' · última leitura às '+clockSP(dd.at)+'.</footer>';
   app.innerHTML=html;
   bindTools();
@@ -1141,56 +1149,11 @@ function renderTempos(id){
   if(isExp){
     var dd=live.expedicao,d=dd.exp,f=d.funil||{};
     if(liveErr.expedicao)html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr.expedicao)+' Mostrando a leitura das '+clockSP(dd.at)+'.</div><button data-retry="expedicao">Tentar de novo</button></div>';
-    /* agrupado por carregamento (placa): conjugado mostra as lojas juntas
-       no mesmo bloco — "Loja 01 / Loja 02 / Loja 03 - Placa XXX".
-       Só entra carregamento com 100% das lojas liberadas. Hora finalizada
-       vem SOMENTE da HR FINAL (a maior das lojas): sem HR FINAL lançada,
-       mostra "sem hora final lançada" e NÃO calcula tempo — a HR INICIAL
-       aparece separada, rotulada como início, nunca como finalizada.
-       Tempo total só com HR INICIAL e HR FINAL preenchidas. */
-    var gruposMap={},gruposOrdem=[];
-    d.cars.forEach(function(x,idx){
-      var placaOk=!!x.placa&&x.placa.charAt(0)!=='#';
-      var key=placaOk?'P:'+norm(x.placa):'S:'+idx;
-      var g=gruposMap[key];
-      if(!g){g=gruposMap[key]={placa:placaOk?x.placa:'',lojas:[],lojasVistas:{},
-        conferentes:{},regioes:{},todasLiberadas:true,inis:[],finais:[]};
-        gruposOrdem.push(g)}
-      if(norm(x.status_raw)!=='LIBERADO')g.todasLiberadas=false;
-      var lk=norm(x.loja);
-      if(x.loja&&!g.lojasVistas[lk]){g.lojasVistas[lk]=1;g.lojas.push(x.loja)}
-      if(x.conferente)g.conferentes[x.conferente]=1;
-      g.regioes[regiaoDe(x.loja)]=1;
-      var ini=parseHM(x.hr_inicial),fin=parseHM(x.hr_final);
-      if(ini!=null)g.inis.push(ini);
-      if(fin!=null)g.finais.push(fin);
-    });
-    function codLoja(nome){var m=String(nome||'').match(/^\s*(\d+)/);return m?+m[1]:9999}
-    var grupos=gruposOrdem.filter(function(g){return g.todasLiberadas&&g.lojas.length})
-      .map(function(g){
-        g.lojas.sort(function(a,b){return codLoja(a)-codLoja(b)||a.localeCompare(b)});
-        /* operação vira a meia-noite: horário pequeno junto de horário
-           grande é do dia seguinte */
-        function ajusta(lista){
-          var temGrande=lista.some(function(o){return o>=720});
-          return lista.map(function(v){return v<720&&temGrande?v+1440:v});
-        }
-        var inisAdj=ajusta(g.inis);
-        var iniMin=inisAdj.length?Math.min.apply(null,inisAdj):null;
-        var finsAdj=g.finais.map(function(fin){
-          var a=fin;
-          if(iniMin!=null){while(a<iniMin)a+=1440}
-          else if(fin<720&&g.finais.some(function(o){return o>=720}))a+=1440;
-          return a});
-        var finAdj=finsAdj.length?Math.max.apply(null,finsAdj):null;
-        var tempo=(iniMin!=null&&finAdj!=null&&finAdj-iniMin<=960)?finAdj-iniMin:null;
-        return {titulo:g.lojas.join(' / ')+' - Placa '+(g.placa||'—'),
-          lojas:g.lojas,placa:g.placa,conjugado:g.lojas.length>1,
-          conferentes:Object.keys(g.conferentes).join(' / ')||'Sem conferente',
-          regioes:Object.keys(g.regioes).join(' / '),
-          iniMin:iniMin,hr_inicial:iniMin==null?'':fmtClock(iniMin%1440),
-          hr_final:finAdj==null?'':fmtClock(finAdj%1440),tempo_min:tempo};
-      });
+    /* agrupado por carregamento (placa) via agruparCarregamentos: conjugado
+       no mesmo bloco. Só entra carregamento com 100% das lojas liberadas;
+       sem HR FINAL lançada, mostra "sem hora final lançada" e NÃO calcula
+       tempo — a HR INICIAL aparece separada, rotulada como início. */
+    var grupos=agruparCarregamentos(d.cars).filter(function(g){return g.todasLiberadas});
     var totalLojasLib=grupos.reduce(function(a,g){return a+g.lojas.length},0);
     var conjugados=grupos.filter(function(g){return g.conjugado}).length;
     var temposLib=grupos.map(function(g){return g.tempo_min}).filter(function(v){return v!=null});
@@ -1216,7 +1179,7 @@ function renderTempos(id){
         var finTxt=g.hr_final?'Finalizado às <b>'+esc(g.hr_final)+'</b>':'sem hora final lançada';
         var iniTxt=g.hr_inicial?'Início <b>'+esc(g.hr_inicial)+'</b>':'sem hora inicial lançada';
         return '<div class="row row-tempos row-carr"><div><div class="name">'+esc(g.titulo)+'</div>'
-         +'<div class="meta">'+(g.conjugado?'Conjugado · '+g.lojas.length+' lojas · ':'')+esc(g.regioes)+' · '+esc(g.conferentes)+'</div>'
+         +'<div class="meta">'+(g.conjugado?'Conjugado · '+g.lojas.length+' lojas · ':'')+esc(g.regioes)+' · '+esc(g.conferentes||'Sem conferente')+'</div>'
          +'<div class="fin">'+iniTxt+' · '+finTxt+'</div></div>'
          +'<div class="meta">Início<br>'+(g.hr_inicial?'<b>'+esc(g.hr_inicial)+'</b>':'sem hora inicial lançada')+'</div>'
          +'<div class="meta">Finalizado<br>'+(g.hr_final?'<b>'+esc(g.hr_final)+'</b>':'sem hora final lançada')+'</div>'
@@ -1340,118 +1303,6 @@ function renderProdutividade(id){
   app.innerHTML=html;bindTools();
 }
 
-/* ---------- subtema: print do WhatsApp ---------- */
-/* Reproduz exatamente os prints divulgados no WhatsApp (geradores em
-   ~/workspace/flv|pereciveis|expedicao/build_status.py): título azul-marinho,
-   tabela clara DATA até CONFERENTE + produtividade (recebimento) e os dois
-   prints de lojas (expedição), com as mesmas colunas, ordem e cores de status. */
-function printStatusReceb(raw){
-  var s=norm(raw);
-  if(s==='EM CONFERENCIA')return 'background:#ffd600;color:#000';
-  if(s==='FINALIZADA')return 'background:#1b5e20;color:#fff';
-  if(s==='NAO LIBERADO')return 'background:#8b0000;color:#fff';
-  if(s==='NO SHOW')return 'background:#000;color:#fff';
-  return '';
-}
-function printStatusExp(raw){
-  var s=norm(raw);
-  if(s==='LIBERADO')return 'background:#c8f0c8;color:#1b5e20';
-  if(s==='BDV')return 'background:#fff4b3;color:#785500';
-  if(s==='EM CONFERENCIA')return 'background:#bbdefb;color:#0d47a1';
-  if(s==='PARA CONFERIR')return 'background:#dce4ec;color:#141414';
-  if(s==='AGUARDANDO VEICULO')return 'background:#f5a5b9;color:#b40000';
-  return '';
-}
-function printTitle(titulo,dataStr,at,n,unidade){
-  return '<div class="print-title"><b>'+esc(titulo)+'</b><span>'
-   +esc(dataStr)+'  •  leitura '+clockSP(at).slice(0,5)+'  •  '+n+' '+unidade+'</span></div>';
-}
-function renderPrintRecebimento(id){
-  var dd=live[id],cars=dd.cars,c=compute(cars),prod=c.produtividade;
-  var titulo=(id==='flv'?'FLV':'PERECÍVEIS')+'  —  DATA até CONFERENTE';
-  var cols=[['DATA',170],['RM',210],['FORNECEDOR',540],['CARRO',100],['CHEGADA',150],
-    ['QNTD DE NFS',210],['DOCA',100],['MOTORISTA',340],['PLACA',170],['STATUS',260],['CONFERENTE',220]];
-  var totalW=cols.reduce(function(a,x){return a+x[1]},0);
-  var html='<div class="print-fit'+(state.printZoom?' ampliado':'')+'"><div class="print-sheet receb">'
-   +printTitle(titulo,todaySP(),dd.at,cars.length,'carros')
-   +'<div class="print-scroll"><table><colgroup>'
-   +cols.map(function(x){return '<col style="width:'+(x[1]/totalW*100).toFixed(2)+'%">'}).join('')
-   +'</colgroup><thead><tr>'+cols.map(function(x){return '<th>'+x[0]+'</th>'}).join('')+'</tr></thead><tbody>'
-   +(cars.length?cars.map(function(x){
-      var st=printStatusReceb(x.status_raw);
-      return '<tr><td>'+esc(x.data)+'</td><td>'+esc(x.rm)+'</td><td>'+esc(x.fornecedor)+'</td>'
-       +'<td>'+esc(x.carro)+'</td><td>'+esc(x.chegada)+'</td><td>'+esc(x.qntd_nfs)+'</td>'
-       +'<td>'+esc(x.doca)+'</td><td>'+esc(x.motorista)+'</td><td>'+esc(x.placa)+'</td>'
-       +'<td class="st"'+(st?' style="'+st+'"':'')+'>'+esc(x.status_raw)+'</td>'
-       +'<td>'+esc(x.conferente)+'</td></tr>'}).join('')
-     :'<tr><td class="print-empty" colspan="11">Nenhum carro com data de hoje na planilha até agora.</td></tr>')
-   +'</tbody></table></div>';
-  var tot={producao:0,finalizada:0,devolvido:0,em_processo:0};
-  prod.forEach(function(p){tot.producao+=p.producao;tot.finalizada+=p.finalizada;
-    tot.devolvido+=p.devolvido;tot.em_processo+=p.em_processo});
-  html+='<div class="print-prod-title">PRODUTIVIDADE DOS CONFERENTES  —  carros concluídos (finalizada + devolvido)</div>'
-   +'<div class="print-scroll print-prod"><table><colgroup>'
-   +[140,620,500,380,380,450].map(function(w){return '<col style="width:'+(w/2470*100).toFixed(2)+'%">'}).join('')
-   +'</colgroup><thead><tr>'
-   +'<th class="c">POS.</th><th>CONFERENTE</th><th class="c">PRODUÇÃO</th><th class="c">FINALIZADA</th>'
-   +'<th class="c">DEVOLVIDO</th><th class="c">EM PROCESSO</th></tr></thead><tbody>'
-   +prod.map(function(p,i){
-      return '<tr'+(i<3?' class="top3"':'')+'><td class="c"><b>'+(i+1)+'º</b></td>'
-       +'<td><b>'+esc(p.conferente)+'</b></td>'
-       +'<td class="c"><b>'+p.producao+' carro'+(p.producao===1?'':'s')+'</b></td>'
-       +'<td class="c">'+p.finalizada+'</td><td class="c">'+p.devolvido+'</td>'
-       +'<td class="c">'+p.em_processo+'</td></tr>'}).join('')
-   +'<tr class="total"><td></td><td>TOTAL</td><td class="c">'+tot.producao+' carro'+(tot.producao===1?'':'s')
-   +'</td><td class="c">'+tot.finalizada+'</td><td class="c">'+tot.devolvido+'</td>'
-   +'<td class="c">'+tot.em_processo+'</td></tr>'
-   +'</tbody></table></div>'
-   +'<div class="print-foot">Sem conferente na coluna '+(id==='flv'?'K':'Q')+': '
-   +c.semConferente+' carro(s) — fora do ranking.</div></div></div>';
-  return html;
-}
-/* lojas da região metropolitana no print da expedição (códigos, Tiago 2026-12-10) */
-var METRO={'041':1,'006':1,'045':1,'051':1,'044':1,'029':1,'036':1,'039':1,'049':1,
-  '001':1,'021':1,'008':1,'024':1,'054':1,'017':1,'027':1,'028':1,'047':1,
-  '046':1,'002':1,'005':1,'010':1,'014':1,'018':1,'030':1,'035':1,'048':1,
-  '050':1,'052':1,'011':1};
-function renderPrintExpedicao(){
-  var dd=live.expedicao,d=dd.exp;
-  function cod(loja){return String(loja||'').split('-')[0].trim()}
-  var metro=d.cars.filter(function(x){return METRO[cod(x.loja)]});
-  var longa=d.cars.filter(function(x){return !METRO[cod(x.loja)]});
-  var cols=[['DATA',170],['LOJA',320],['REGIÃO',220],['PLACA',190],['CONFERENTE',300],['STATUS',300]];
-  var totalW=cols.reduce(function(a,x){return a+x[1]},0);
-  function sheet(rows,secTitle){
-    return '<div class="print-fit'+(state.printZoom?' ampliado':'')+'"><div class="print-sheet exp">'
-     +printTitle('EXPEDIÇÃO  —  DATA • LOJA • REGIÃO • PLACA • CONFERENTE • STATUS',d.data,dd.at,rows.length,'lojas')
-     +'<div class="print-scroll"><table><colgroup>'
-     +cols.map(function(x){return '<col style="width:'+(x[1]/totalW*100).toFixed(2)+'%">'}).join('')
-     +'</colgroup><thead><tr>'+cols.map(function(x){return '<th>'+x[0]+'</th>'}).join('')+'</tr></thead>'
-     +'<tbody><tr><td class="print-sec" colspan="6">'+secTitle+'</td></tr>'
-     +(rows.length?rows.map(function(x){
-        var st=printStatusExp(x.status_print);
-        return '<tr><td>'+esc(x.data_print)+'</td><td>'+esc(x.loja)+'</td>'
-         +'<td>'+esc(regiaoDe(x.loja))+'</td><td>'+esc(x.placa_print)+'</td>'
-         +'<td>'+esc(x.conferente_print||'—')+'</td>'
-         +'<td class="st"'+(st?' style="'+st+'"':'')+'>'+esc(x.status_print||'—')+'</td></tr>'}).join('')
-       :'<tr><td class="print-empty" colspan="6">Nenhuma loja nesta lista na operação de '+esc(d.data)+'.</td></tr>')
-     +'</tbody></table></div></div></div>';
-  }
-  return sheet(metro,'LOJAS DA REGIÃO METROPOLITANA')+sheet(longa,'LOJAS LONGA DISTÂNCIA');
-}
-function renderPrint(id){
-  if(liveGate(id,'Print'))return;
-  var dd=live[id];
-  var html=topbar(id,'<b>'+esc(SHEETS[id].label)+'</b> · mesmo print divulgado no WhatsApp, ao vivo da planilha','Print');
-  html+='<div class="print-tools"><button class="backlink" data-geral="1">← Tela geral</button>'
-   +'<button class="chip'+(state.printZoom?' active':'')+'" data-print-zoom="1">'
-   +(state.printZoom?'Ver na proporção do print':'Ampliar para ler')+'</button></div>';
-  if(liveErr[id])html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr[id])+' Mostrando a leitura das '+clockSP(dd.at)+'.</div><button data-retry="'+id+'">Tentar de novo</button></div>';
-  html+=(id==='expedicao'?renderPrintExpedicao():renderPrintRecebimento(id));
-  html+='<footer>Lendo ao vivo da planilha a cada 60s. Última leitura às '+clockSP(dd.at)+'.</footer>';
-  app.innerHTML=html;bindTools();
-}
-
 /* ---------- navegação / ciclo ---------- */
 var NAV_ICONS={
  flv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13c0-5 4.5-9 16-9 0 11.5-4 16-9 16Z"/><path d="M4 21c3.5-6 7.5-9.5 12-12"/></svg>',
@@ -1469,10 +1320,7 @@ function renderNav(){
     var temposFull=(id==='expedicao'?'Lojas/carregamentos liberados com seus tempos':'Fornecedores recebidos com seus tempos');
     var temposShort=(id==='expedicao'?'Liberados · tempos':'Recebidos · tempos');
     function sub(view,full,short){
-      var isPrint=(view==='print');
-      return '<button class="sub'+(isPrint?' sub-print':'')+(open&&state.view===view?' active':'')+'" data-screen="'+id+'" data-view="'+view+'" aria-current="'+(open&&state.view===view)+'"'
-       +(isPrint?' aria-label="Print — '+esc(s.label)+'" title="Print — '+esc(s.label)+'"':'')+'>'
-       +(isPrint?'<svg class="print-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>':'')
+      return '<button class="sub'+(open&&state.view===view?' active':'')+'" data-screen="'+id+'" data-view="'+view+'" aria-current="'+(open&&state.view===view)+'">'
        +'<span class="lbl-full">'+full+'</span><span class="lbl-short">'+short+'</span></button>';
     }
     return '<div class="nav-group'+(open?' open':'')+'">'
@@ -1480,7 +1328,6 @@ function renderNav(){
      +'<span class="nav-main"><span class="nav-ico">'+NAV_ICONS[id]+'</span><span>'+esc(s.label)+'<small>'+small+'</small></span></span></button>'
      +sub('tempos',temposFull,temposShort)
      +sub('produtividade','Produtividade','Produtividade')
-     +sub('print','Print','Print')
      +'</div>'}).join('');
   nav.querySelectorAll('[data-screen]').forEach(function(b){b.addEventListener('click',function(){
     state.screen=b.dataset.screen;state.view=b.dataset.view||'geral';state.q='';state.filter='TODOS';render();window.scrollTo(0,0);
@@ -1492,7 +1339,6 @@ function render(){
   renderSideFunnel();
   if(state.view==='tempos')renderTempos(state.screen);
   else if(state.view==='produtividade')renderProdutividade(state.screen);
-  else if(state.view==='print')renderPrint(state.screen);
   else if(state.screen==='expedicao')renderExpedicao();
   else renderRecebimento(state.screen);
 }
