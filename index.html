@@ -71,6 +71,43 @@ nav button.sub:hover{color:#fff;background:rgba(255,255,255,.05);border-color:va
 nav button.sub.active{background:rgba(255,179,0,.15);color:#ffd166;border-color:rgba(255,179,0,.45);box-shadow:none}
 nav button.sub.active::before{background:var(--yellow);box-shadow:0 0 8px rgba(255,179,0,.8)}
 .lbl-short{display:none}
+/* calendário de histórico na parte vazia da lateral preta, abaixo dos tópicos */
+.cal{flex:0 0 auto;border-top:1px solid var(--hair);padding-top:14px}
+.cal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-label{position:relative;font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;padding-left:14px;line-height:1.15}
+.cal-label::before{content:"";position:absolute;left:0;top:3px;width:3px;height:18px;border-radius:2px;background:var(--yellow)}
+.cal-label span{color:var(--yellow)}
+.cal-mode{font-size:11px;font-weight:800;letter-spacing:.04em;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.cal-mode.live{color:#6ff2ab;border:1px solid rgba(57,229,140,.5);background:rgba(57,229,140,.10)}
+.cal-mode.hist{color:#ffd166;border:1px solid rgba(255,179,0,.55);background:rgba(255,179,0,.12)}
+.cal-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px;background:var(--panel);border:1px solid var(--hair);border-radius:12px;padding:7px 8px 10px;box-shadow:var(--shadow);overflow:hidden}
+.cal-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.5px;background:linear-gradient(90deg,var(--yellow),#ff8a00,var(--red))}
+.cal-month{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;text-align:center;flex:1;min-width:0;white-space:nowrap;line-height:1.1}
+.cal-month span{color:var(--yellow)}
+.cal-nav{flex:0 0 auto;width:32px;height:34px;min-height:34px;border-radius:10px;border:1px solid var(--hair);background:rgba(0,0,0,.30);color:var(--yellow);font-size:20px;font-weight:700;line-height:1;padding:0}
+.cal-nav:hover:not(:disabled){border-color:rgba(255,179,0,.6);color:var(--yellow)}
+.cal-nav:disabled{opacity:.25;cursor:default}
+.cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-week span{text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--muted);padding:2px 0 5px;text-transform:uppercase}
+.cal-week span:first-child{color:#ff8a93}
+.cal-blank{min-height:33px}
+.cal-day{position:relative;min-height:33px;border-radius:9px;border:1px solid transparent;background:rgba(255,255,255,.04);color:#fff;font-size:13.5px;font-weight:600;padding:3px 0 9px;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s}
+.cal-day:hover:not(:disabled){border-color:rgba(255,179,0,.6)}
+.cal-day .cal-dot{position:absolute;left:50%;bottom:3.5px;transform:translateX(-50%);width:4.5px;height:4.5px;border-radius:50%;background:#39e58c}
+.cal-day.today{border-color:var(--yellow);color:var(--yellow);font-weight:800}
+.cal-day.selected{background:linear-gradient(120deg,var(--yellow),#ff8a00);color:#33040b;font-weight:800;border-color:transparent;box-shadow:0 6px 16px rgba(255,150,0,.28)}
+.cal-day.selected .cal-dot{background:#33040b}
+.cal-day:disabled{opacity:.26;cursor:default;background:transparent}
+.cal-live{width:100%;margin-top:12px;border-radius:11px;min-height:44px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:13.5px;padding:6px 12px}
+.cal-live small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:none;margin-top:1px}
+.cal-live.on{border:1px solid rgba(57,229,140,.55);background:rgba(57,229,140,.12);color:#6ff2ab}
+.cal-live.on small{color:var(--muted)}
+.cal-live.off{border:0;background:linear-gradient(120deg,var(--yellow),#ff8a00);color:#33040b;box-shadow:0 8px 20px rgba(255,150,0,.24)}
+.cal-live.off small{color:#6b2a08}
+.cal-hint{margin:9px 2px 0;font-size:11.5px;line-height:1.5;color:var(--faint)}
+.cal-hint b{color:var(--muted)}
+.eyebrow.hist{color:#ffd166}
+.eyebrow.hist::before{background:var(--yellow);box-shadow:0 0 8px rgba(255,179,0,.85)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39e58c;box-shadow:0 0 8px rgba(57,229,140,.8);margin-right:7px;vertical-align:1px}
 .dot.off{background:#ff5964;box-shadow:0 0 8px rgba(255,89,100,.8)}
 main{padding:28px clamp(16px,3vw,36px) 48px;min-width:0}
@@ -320,6 +357,11 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .conf-table .medal{width:19px;height:19px;font-size:12px}
  .conf-table tfoot td{padding:8px 1px}
  nav button{padding:10px 7px;font-size:12.5px;text-align:center;border-radius:11px}
+ .cal{max-width:420px;width:100%;margin:2px auto 0}
+ .cal-day{min-height:44px;font-size:15px}
+ .cal-blank{min-height:44px}
+ .cal-nav{width:44px;height:44px;min-height:44px}
+ .cal-month{font-size:21px}
  nav button small{font-size:10.5px}
  #side-funnel{flex:none}
  .side-funnel{flex:none;min-height:0;width:100%}
@@ -371,6 +413,7 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
 <aside class="left" style="background-color:#000;background-image:none">
   <div class="brand">Novo Atacarejo<strong>Dash Dinâmico</strong></div>
   <nav id="nav" aria-label="Telas do dash"></nav>
+  <div id="calendar"></div>
 </aside>
 <main id="app" tabindex="-1"></main>
 <aside class="right" aria-label="Tempo da operação">
@@ -392,6 +435,14 @@ var live={flv:null,pereciveis:null,expedicao:null};       // {cars, at:Date, dat
 var liveErr={flv:'',pereciveis:'',expedicao:''};
 var loading={flv:false,pereciveis:false,expedicao:false};
 var nav=document.getElementById('nav'),app=document.getElementById('app');
+/* histórico: selDate = 'dd/mm/aaaa' de um dia passado escolhido no
+   calendário; null = ao vivo (hoje, tempo real, padrão ao abrir).
+   Os dados do dia escolhido vêm das linhas antigas das próprias
+   planilhas (guardadas em live[id].rows a cada leitura) — sem banco novo. */
+var selDate=null;
+var calCursor=null;          /* {y,m} mês exibido no calendário */
+var histCache={};
+function isHist(){return !!selDate}
 
 /* ---------- utilidades ---------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -404,6 +455,9 @@ function clockSP(d){var p=spParts(d);return p.hour+':'+p.minute+':'+p.second}
 function parseHM(s){if(!s)return null;var m=String(s).trim().replace(';',':').match(/^(\d{1,2}):(\d{2})/);if(!m)return null;var h=+m[1],mi=+m[2];if(h>23||mi>59)return null;return h*60+mi}
 function fmtDur(mins){if(mins==null||mins<0)return '—';return Math.floor(mins/60)+'h'+pad(mins%60)}
 function fmtClock(mins){if(mins==null||mins<0)return '—';return pad(Math.floor(mins/60))+':'+pad(mins%60)}
+function dateKeyFromStr(s){var p=String(s||'').split('/');return (+p[2])*10000+(+p[1])*100+(+p[0])}
+function keyToDateStr(k){return pad(k%100)+'/'+pad(Math.floor(k/100)%100)+'/'+Math.floor(k/10000)}
+function todayKeySP(){var p=spParts(new Date());return (+p.year)*10000+(+p.month)*100+(+p.day)}
 function parseDateStr(s){s=String(s||'').trim();var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m){var y=+m[3];if(y<100)y+=2000;return pad(+m[1])+'/'+pad(+m[2])+'/'+y}
   m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return pad(+m[3])+'/'+pad(+m[2])+'/'+m[1];return ''}
 
@@ -506,8 +560,8 @@ function pillClass(s){s=norm(s);
   return'amber'}
 
 /* ---------- leitura das planilhas ---------- */
-function mapFLV(rows){
-  var today=todaySP(),cars=[];
+function mapFLV(rows,alvo){
+  var today=alvo||todaySP(),cars=[];
   for(var i=1;i<rows.length;i++){var r=rows[i];
     var forn=cell(r,2);if(!forn)continue;
     if(parseDateStr(cell(r,0))!==today)continue;
@@ -519,8 +573,8 @@ function mapFLV(rows){
   }
   return cars;
 }
-function mapPereciveis(rows){
-  var today=todaySP(),cars=[],h=rows[0]||[];
+function mapPereciveis(rows,alvo){
+  var today=alvo||todaySP(),cars=[],h=rows[0]||[];
   var ix={data:0,forn:headerIndex(h,['FORNECEDOR']),rm:headerIndex(h,['RM']),
     qntd:headerIndex(h,['QNTD DE NFS']),motorista:headerIndex(h,['MOTORISTA']),
     chegada:headerIndex(h,['HR CHEGADA','CHEGADA']),
@@ -551,7 +605,7 @@ function duracaoMin(ini,fim){if(ini==null||fim==null)return null;
    M hr inicial, N hr final. Dia monitorado = dia mais recente com linhas
    (operação das 14:00 às 06:00 do dia seguinte); ano errado (<2020) vira
    o ano corrente. Carregamento = placa distinta (vazia/#REF! não conta). */
-function mapExpedicao(rows){
+function mapExpedicao(rows,targetKey){
   var nowP=spParts(new Date()),anoAtual=+nowP.year;
   var todayKey=anoAtual*10000+(+nowP.month)*100+(+nowP.day);
   /* HR INICIAL e HR FINAL pelo cabeçalho (fallback M/N): a hora finalizada
@@ -577,7 +631,9 @@ function mapExpedicao(rows){
   var keys=[];all.forEach(function(x){if(keys.indexOf(x.key)<0)keys.push(x.key)});
   keys.sort(function(a,b){return a-b});
   var past=keys.filter(function(k){return k<=todayKey});
-  var monitored=past.length?past[past.length-1]:(keys.length?keys[0]:todayKey);
+  /* ao vivo: dia mais recente com linhas; histórico: a data clicada,
+     mesmo sem nenhuma linha (mostra sem programação daquele dia) */
+  var monitored=targetKey||(past.length?past[past.length-1]:(keys.length?keys[0]:todayKey));
   var day=all.filter(function(x){return x.key===monitored});
   var my=Math.floor(monitored/10000),mm2=Math.floor(monitored/100)%100,md=monitored%100;
   var dateStr=pad(md)+'/'+pad(mm2)+'/'+my;
@@ -660,14 +716,16 @@ function mapExpedicao(rows){
   var start=Date.UTC(my,mm2-1,md,14,0);
   var nowPseudo=Date.UTC(anoAtual,+nowP.month-1,+nowP.day,+nowP.hour,+nowP.minute);
   var end=nowPseudo;
-  if(allLib){
+  if(allLib||targetKey){
+    /* histórico: tempos finais do dia — o relógio para na última
+       HR FINAL lançada, nunca no "agora" */
     var finsDay=day.map(function(x){return x.hr_final}).filter(function(v){return v!=null});
     if(finsDay.length){
       end=Date.UTC(my,mm2-1,md,0,0)+Math.max.apply(null,finsDay)*60000;
       if(end<start)end+=86400000;
-    }
+    }else if(targetKey)end=start; /* sem hora final: total fica "—" abaixo */
   }
-  var totalMin=day.length&&end>=start?Math.round((end-start)/60000):null;
+  var totalMin=day.length&&end>start?Math.round((end-start)/60000):null;
   return {
     data:dateStr,dia_anterior:monitored<todayKey,
     total_lojas:day.length,total_carregamentos:Object.keys(byPlate).length,
@@ -682,8 +740,9 @@ function mapExpedicao(rows){
       bdv_total_min:durs['BDV'].length?durs['BDV'].reduce(function(a,b){return a+b},0):null,
       bdv_feitos:durs['BDV'].length,bdv_em_andamento:countsCarr['BDV']||0,
       total_min:totalMin,
-      total_desc:!day.length?'sem programação':(totalMin==null?'começa às 14:00':
-        (allLib?'14:00 → último liberado':'14:00 → agora'))},
+      total_desc:!day.length?'sem programação':(totalMin==null
+        ?(targetKey?'sem hora final lançada':'começa às 14:00')
+        :(allLib?'14:00 → último liberado':(targetKey?'14:00 → última hora final':'14:00 → agora')))},
     cars:day.map(function(x){return {data:x.data,loja:x.loja,placa:x.placa,
       conferente:x.conferente,status_raw:disp(x.status_norm),
       hr_inicial:x.hr_inicial==null?'':fmtClock(x.hr_inicial),
@@ -691,7 +750,26 @@ function mapExpedicao(rows){
       tempo_min:duracaoMin(x.hr_inicial,x.hr_final)}})
   };
 }
-function expData(){return live.expedicao?live.expedicao.exp:null}
+/* conjunto exibido na tela: ao vivo = última leitura de hoje;
+   histórico = mesma leitura, filtrada pela data escolhida */
+function dataset(id){
+  var d=live[id];if(!d)return null;
+  if(!selDate)return d;
+  var ck=id+'|'+selDate+'|'+d.at.getTime();
+  if(histCache[ck])return histCache[ck];
+  var out;
+  if(id==='expedicao'){
+    var e=mapExpedicao(d.rows||[],dateKeyFromStr(selDate));
+    out={cars:e.cars,exp:e,at:d.at,dateStr:selDate,hist:true};
+  }else{
+    var cars=(id==='flv'?mapFLV(d.rows||[],selDate):mapPereciveis(d.rows||[],selDate));
+    out={cars:cars,at:d.at,dateStr:selDate,hist:true};
+  }
+  if(Object.keys(histCache).length>12)histCache={};
+  histCache[ck]=out;
+  return out;
+}
+function expData(){var d=dataset('expedicao');return d?d.exp:null}
 /* leitura ao vivo via JSONP (script tag + gviz out:json): fetch direto para
    docs.google.com é bloqueado por CORS na origem pública; script tag não sofre CORS.
    Callback global único por leitura, timeout de 15s, script e callback removidos ao concluir. */
@@ -736,10 +814,10 @@ function fetchSheet(id){
     var rows=gvizRows(resp.table);
     if(id==='expedicao'){
       var d=mapExpedicao(rows);
-      live[id]={cars:d.cars,exp:d,at:new Date(),dateStr:d.data};
+      live[id]={cars:d.cars,exp:d,at:new Date(),dateStr:d.data,rows:rows};
     }else{
       var cars=(id==='flv'?mapFLV(rows):mapPereciveis(rows));
-      live[id]={cars:cars,at:new Date(),dateStr:todaySP()};
+      live[id]={cars:cars,at:new Date(),dateStr:todaySP(),rows:rows};
     }
     liveErr[id]='';
   }).catch(function(e){
@@ -753,14 +831,14 @@ function fetchSheet(id){
 }
 
 /* ---------- cálculos do recebimento ---------- */
-function compute(cars){
+function compute(cars,refMin){
   var counts={},order=STATUS_ORDER.slice();
   cars.forEach(function(c){counts[c.status]=(counts[c.status]||0)+1;
     if(order.indexOf(c.status)<0)order.push(c.status)});
   order.forEach(function(s){if(!(s in counts))counts[s]=0});
   var presentes=cars.filter(function(c){return !!c.chegada||(c.status_raw&&norm(c.status_raw)!=='NO SHOW')}).length;
   var recebidos=(counts['FINALIZADA']||0)+(counts['DEVOLVIDO']||0);
-  var nowM=nowMinSP();
+  var nowM=refMin!=null?refMin:nowMinSP();
   function oldest(status){var cand=cars.filter(function(c){return c.status===status&&parseHM(c.chegada)!=null})
     .sort(function(a,b){return parseHM(a.chegada)-parseHM(b.chegada)});return cand[0]||null}
   var dem=oldest('NÃO LIBERADO'),emc=oldest('EM CONFERÊNCIA');
@@ -779,6 +857,17 @@ function compute(cars){
   return {counts:counts,order:order,presentes:presentes,recebidos:recebidos,nowM:nowM,
     demorando:dem,emConferencia:emc,fastest:fastest,produtividade:produtividade,
     semConferente:cars.filter(function(c){return !c.conferente}).length};
+}
+/* relógio dos blocos "demorando": ao vivo = agora; histórico = último
+   horário registrado naquele dia (tempos finais do dia) */
+function refMinFor(cars){
+  if(!isHist())return nowMinSP();
+  var mx=null;
+  cars.forEach(function(x){
+    [x.chegada,x.docado,x.termo,x.termo_qualidade].forEach(function(t){
+      var m=parseHM(t);if(m!=null&&(mx==null||m>mx))mx=m});
+  });
+  return mx==null?1439:mx;
 }
 function avg(list){if(!list.length)return null;return Math.round(list.reduce(function(a,b){return a+b},0)/list.length)}
 
@@ -829,7 +918,7 @@ function top3Block(prod){
      +'<div>'+p.finalizada+' finalizada'+(p.finalizada===1?'':'s')+(p.devolvido?' · '+p.devolvido+' devolvido'+(p.devolvido===1?'':'s'):'')
      +(p.em_processo?' · '+p.em_processo+' em processo':'')+'</div></div>'
      +'<div class="prod">'+p.producao+'<small>carros</small></div></div>'}).join('')+'</div>'
-    :'<div class="empty">Nenhum conferente com carro concluído ainda.</div>';
+    :'<div class="empty">Nenhum conferente com carro concluído '+(isHist()?'neste dia.':'ainda.')+'</div>';
   var rest=prod.slice(3);
   if(rest.length)body+='<div class="list" style="margin-top:12px">'+rest.map(function(p){
     return '<div class="mini"><b>'+esc(p.conferente)+'</b><span>'+p.producao+' carro'+(p.producao===1?'':'s')+'</span></div>'}).join('')+'</div>';
@@ -846,6 +935,7 @@ function hourChart(cars){
    +'</div></section>';
 }
 function funnelFoot(){
+  if(isHist())return '<div class="funnel-foot"><b>Histórico · '+selDate+'</b><br>sem atualização automática — toque em <b>Ao vivo</b> no calendário para voltar ao tempo real</div>';
   var anyErr=liveErr.flv||liveErr.pereciveis||liveErr.expedicao;
   return '<div class="funnel-foot"><span class="dot'+(anyErr?' off':'')+'"></span><b>FLV, Perecíveis e Expedição ao vivo</b><br>atualiza sozinho a cada 60s</div>';
 }
@@ -875,8 +965,8 @@ function funnelSteps(id){
       ['Tempo Total da Operação',f.total_min==null?'—':fmtDur(f.total_min),f.total_desc||'14:00 → agora']
     ];
   }
-  var dd=live[id];if(!dd)return null;
-  var cars=dd.cars,c=compute(cars);
+  var dd=dataset(id);if(!dd)return null;
+  var cars=dd.cars,c=compute(cars,refMinFor(cars));
   var meio=avg(cars.map(function(x){var ch=parseHM(x.chegada),dc=parseHM(x.docado);
     return ch!=null&&dc!=null&&dc>=ch?dc-ch:null}).filter(function(v){return v!=null}));
   var fim=avg(cars.filter(function(x){return x.status==='FINALIZADA'}).map(function(x){
@@ -885,7 +975,7 @@ function funnelSteps(id){
   var chegadas=cars.map(function(x){return parseHM(x.chegada)}).filter(function(v){return v!=null});
   var termos=cars.map(function(x){return parseHM(x.termo)}).filter(function(v){return v!=null});
   var encerrada=c.presentes>0&&c.recebidos>=c.presentes;
-  var totalOp=chegadas.length?((encerrada&&termos.length?Math.max.apply(null,termos):c.nowM)-Math.min.apply(null,chegadas)):null;
+  var totalOp=chegadas.length?(((encerrada||isHist())&&termos.length?Math.max.apply(null,termos):c.nowM)-Math.min.apply(null,chegadas)):null;
   var steps=[
     ['Início',c.presentes+' carros','presentes no CD'],
     ['Meio',meio==null?'—':fmtDur(meio),'média chegada → docado'],
@@ -898,13 +988,15 @@ function funnelSteps(id){
       return ff>=ini?ff-ini:null}).filter(function(v){return v!=null}));
     steps.push(['Qualidade',qual==null?'—':fmtDur(qual),'média da avaliação']);
   }
-  steps.push(['Tempo Total da Operação',totalOp==null?'—':fmtDur(totalOp),encerrada?'operação encerrada':'em andamento']);
+  steps.push(['Tempo Total da Operação',totalOp==null?'—':fmtDur(totalOp),
+    encerrada?'operação encerrada':(isHist()?'fim do dia · histórico':'em andamento')]);
   return steps;
 }
 function renderSideFunnel(){
   var el=document.getElementById('side-funnel');if(!el)return;
   var id=state.screen;
-  var sub=SHEETS[id].label+' · ao vivo'+(id==='expedicao'&&expData()?' · '+expData().data:'');
+  var sub=isHist()?SHEETS[id].label+' · histórico · '+selDate
+    :SHEETS[id].label+' · ao vivo'+(id==='expedicao'&&expData()?' · '+expData().data:'');
   var steps=funnelSteps(id);
   if(steps){el.innerHTML=funnelBlock(sub,steps);return}
   el.innerHTML='<section class="panel side-funnel"><h2>Tempo da <span>Operação</span></h2><div class="fsub">'+esc(sub)+'</div>'
@@ -928,6 +1020,8 @@ function bindTools(){
   app.querySelectorAll('[data-geral]').forEach(function(b){b.addEventListener('click',function(){state.view='geral';state.q='';render();window.scrollTo(0,0)})});
   var rb=document.getElementById('btn-refresh');
   if(rb)rb.addEventListener('click',function(){fetchSheet(state.screen)});
+  var lb=document.getElementById('btn-live');
+  if(lb)lb.addEventListener('click',goLive);
 }
 function filtered(rows,fields,statusField){
   var q=norm(state.q);
@@ -939,18 +1033,34 @@ function filtered(rows,fields,statusField){
 }
 function topbar(id,subHtml,titleOverride){
   var s=SHEETS[id],d=live[id];
-  var right='<button class="btn-refresh" id="btn-refresh" '+(loading[id]?'disabled':'')+'>'+(loading[id]?'Atualizando…':'↻ Atualizar')+'</button>'
-   +'<div class="updated">'+(d?'Atualizado às <b>'+clockSP(d.at)+'</b>':'Ainda sem leitura')
-   +'<br>atualiza sozinho a cada 60s</div>';
+  var right=isHist()
+    ?'<button class="btn-refresh" id="btn-live">● Ao vivo</button>'
+     +'<div class="updated">Histórico de <b>'+selDate+'</b>'
+     +'<br>sem atualização automática</div>'
+    :'<button class="btn-refresh" id="btn-refresh" '+(loading[id]?'disabled':'')+'>'+(loading[id]?'Atualizando…':'↻ Atualizar')+'</button>'
+     +'<div class="updated">'+(d?'Atualizado às <b>'+clockSP(d.at)+'</b>':'Ainda sem leitura')
+     +'<br>atualiza sozinho a cada 60s</div>';
   var dia=(id==='expedicao'&&expData())?expData().data:todaySP();
-  return '<div class="topbar"><div><div class="eyebrow">Ao vivo da planilha · '+dia+'</div>'
+  return '<div class="topbar"><div><div class="eyebrow'+(isHist()?' hist':'')+'">'
+   +(isHist()?'Histórico · '+selDate:'Ao vivo da planilha · '+dia)+'</div>'
    +'<h1>'+esc(titleOverride||s.title)+'</h1><p class="sub">'+subHtml+'</p></div>'
    +'<div class="refresh">'+right+'</div></div>';
 }
 
+function leituraTxt(dd){
+  return isHist()?'histórico de '+selDate+' · lido da planilha às '+clockSP(dd.at)
+    :'leitura de '+todaySP()+' às '+clockSP(dd.at);
+}
+function footerTxt(dd,extra){
+  if(isHist())return '<footer>Histórico de '+selDate+(extra?' · '+extra:'')
+    +' · dados das linhas antigas da planilha, sem atualização automática. Toque em <b>Ao vivo</b> para voltar ao tempo real.</footer>';
+  return '<footer>Lendo ao vivo da planilha a cada 60s.'+(extra?' '+extra+' ·':'')
+    +' Última leitura: '+todaySP()+' às '+clockSP(dd.at)+'.</footer>';
+}
+
 /* ---------- telas de recebimento (FLV / Perecíveis) ---------- */
 function renderRecebimento(id){
-  var d=live[id],isFLV=(id==='flv');
+  var d=dataset(id),isFLV=(id==='flv');
   if(!d){
     app.innerHTML=topbar(id,'Lendo a planilha…')
      +(liveErr[id]
@@ -958,13 +1068,15 @@ function renderRecebimento(id){
        :'<section class="panel"><div class="loading"><div class="spin"></div>Buscando o último preenchimento da planilha…</div></section>');
     bindTools();return;
   }
-  var cars=d.cars,c=compute(cars),counts=c.counts;
+  var cars=d.cars,c=compute(cars,refMinFor(cars)),counts=c.counts;
   var pct=c.presentes?Math.round(c.recebidos/c.presentes*100):0;
   var foraLim=isFLV?540:900;
   var fora=cars.filter(function(x){var m=parseHM(x.chegada);return m!=null&&m>foraLim});
   var html=topbar(id,'<b>'+c.presentes+' carros presentes</b> de '+cars.length+' programados · '+c.recebidos+' recebidos.');
   if(liveErr[id])html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr[id])+' Mostrando a leitura das '+clockSP(d.at)+'.</div><button data-retry="'+id+'">Tentar de novo</button></div>';
-  if(!cars.length)html+='<div class="notice"><b>Sem programação hoje.</b> Nenhum carro com data de hoje ('+todaySP()+') na planilha até agora.</div>';
+  if(!cars.length)html+=isHist()
+    ?'<div class="notice"><b>Sem programação neste dia.</b> Nenhum carro com data de '+selDate+' na planilha.</div>'
+    :'<div class="notice"><b>Sem programação hoje.</b> Nenhum carro com data de hoje ('+todaySP()+') na planilha até agora.</div>';
 
   var kpiItems=[['Total Programado',cars.length],['Carros Presentes',c.presentes],
     ['Carros Recebidos',c.recebidos,'green','Finalizada + devolvido'],
@@ -1017,13 +1129,13 @@ function renderRecebimento(id){
     mainCol+='<section class="panel"><h2>Carros Frios <span>'+friosTotal+'</span></h2>'
       +(friosList.length?'<div class="chips">'+friosList.map(function(f){
           return '<div class="frio '+f.cls+'">'+esc(f.nome)+(f.n>1?' <small>('+f.n+')</small>':'')+'</div>'}).join('')+'</div>'
-        :'<div class="empty">Nenhum carro frio na programação de hoje.</div>')+'</section>';
+        :'<div class="empty">Nenhum carro frio na programação '+(isHist()?'deste dia':'de hoje')+'.</div>')+'</section>';
   }else{
     var dropCars=cars.filter(function(x){return norm(x.destino).indexOf('DROP')>-1});
     mainCol+='<section class="panel"><h2>Carro <span>Drop</span> <span class="hint">'+dropCars.length+' carro'+(dropCars.length===1?'':'s')+'</span></h2>'
       +(dropCars.length?'<div class="list">'+dropCars.map(function(x){
           return '<div class="mini"><b>'+esc(resumo(x.fornecedor))+'</b><span>'+esc(x.chegada||'—')+' · '+esc(x.status)+'</span></div>'}).join('')+'</div>'
-        :'<div class="empty">Nenhum carro DROP hoje.</div>')+'</section>';
+        :'<div class="empty">Nenhum carro DROP '+(isHist()?'neste dia':'hoje')+'.</div>')+'</section>';
   }
 
   mainCol+='<div class="grid2"><section class="panel"><h2>Carros <span>Fora de Hora</span> <span class="hint">chegada após '+(isFLV?'09:00':'15:00')+'</span></h2>'
@@ -1044,7 +1156,7 @@ function renderRecebimento(id){
   var rows=filtered(cars,['fornecedor','placa','conferente','status','destino'],'status');
   html+='<section class="panel"><h2>Tabela completa <span>'+cars.length+' carros</span></h2>'
    +tools(statuses,'Buscar fornecedor, placa ou conferente…')
-   +'<p class="count">Mostrando '+rows.length+' de '+cars.length+' carros · leitura de '+todaySP()+' às '+clockSP(d.at)+'</p>'
+   +'<p class="count">Mostrando '+rows.length+' de '+cars.length+' carros · '+leituraTxt(d)+'</p>'
    +(rows.length?'<div class="rows">'+rows.map(function(x){
       return '<div class="row"><div><div class="name">'+esc(x.fornecedor)+'</div><div class="meta">'
        +esc(x.placa||'Sem placa')+(x.doca?' · Doca '+esc(x.doca):'')+(x.destino?' · '+esc(x.destino):'')+'</div></div>'
@@ -1053,12 +1165,12 @@ function renderRecebimento(id){
        +'<div><span class="pill '+pillClass(x.status)+'">'+esc(x.status)+'</span></div></div>'}).join('')+'</div>'
      :'<div class="empty">Nenhum carro encontrado com esse filtro.</div>')
    +'</section>'
-   +'<footer>Lendo ao vivo da planilha a cada 60s. Última leitura: '+todaySP()+' às '+clockSP(d.at)+'.</footer>';
+   +footerTxt(d);
   app.innerHTML=html;
   bindTools();
 }
 
-/* ---------- tela de expedição (ao vivo) ---------- */
+/* ---------- tela de expedição ---------- */
 /* contornos PE/PB/AL (mesmas coordenadas do painel estático, projeção lon/lat) */
 var MAP_ESTADOS={"PERNAMBUCO": {"d": "M24.8,274.0L46.4,273.6L56.9,286.6L66.5,285.8L76.0,308.6L89.0,314.0L90.5,318.4L81.2,342.5L95.0,346.1L109.8,340.3L114.5,333.9L120.5,336.2L131.6,306.2L142.0,311.4L158.7,305.4L166.5,295.3L164.7,285.2L183.6,282.6L184.2,269.6L213.7,257.7L222.6,260.6L227.6,273.7L246.8,276.6L254.5,283.0L268.4,281.4L284.8,299.9L291.0,285.3L296.6,285.4L300.6,288.7L297.3,299.4L306.9,304.6L314.5,300.2L317.8,304.5L314.3,308.7L322.7,331.8L336.7,317.2L347.5,314.9L359.5,301.2L362.1,290.8L368.8,286.8L378.1,300.5L390.8,297.7L401.2,301.8L419.1,322.3L424.8,325.9L432.3,324.0L435.4,330.7L447.0,336.2L452.4,326.8L482.3,331.9L481.8,328.4L495.2,320.9L511.1,316.6L511.0,310.6L525.8,302.8L524.2,297.2L544.9,288.2L556.0,287.0L560.5,293.4L580.4,284.5L617.3,293.2L648.4,204.3L647.8,166.2L635.7,165.3L625.2,152.3L608.2,150.0L584.7,160.2L578.5,176.6L536.2,190.8L515.7,186.2L511.2,192.5L498.3,190.5L493.9,200.3L481.8,199.2L478.0,203.4L476.4,218.5L441.8,236.3L425.7,224.0L425.7,207.9L407.5,203.4L426.4,187.7L422.0,174.2L425.3,168.6L442.4,159.4L439.6,152.7L418.6,140.6L393.6,149.1L390.5,158.4L378.3,163.8L367.7,176.3L365.9,173.4L359.1,175.8L349.5,186.4L341.6,184.7L338.1,192.4L329.8,187.7L319.1,192.7L311.5,178.2L306.3,183.1L288.7,185.3L277.2,173.0L255.7,185.7L253.2,193.8L241.5,192.6L235.9,181.9L225.8,180.7L204.7,168.4L205.9,159.0L197.8,160.2L182.5,146.6L142.2,150.7L129.3,143.1L116.8,149.4L104.4,144.8L102.1,151.7L86.2,159.9L95.0,176.3L90.1,186.0L103.1,194.9L98.1,221.0L79.6,232.5L76.2,241.7L65.9,249.6L61.1,245.3L55.2,248.3L38.5,268.0L26.8,274.0Z", "x": 370.0, "y": 247.0}, "PARAÍBA": {"d": "M390.8,152.2L398.1,140.7L408.6,140.0L420.5,132.2L444.1,144.3L446.9,151.0L434.2,156.4L426.5,165.8L430.9,179.3L412.0,195.0L430.2,199.5L430.2,215.6L446.3,227.9L480.9,210.1L482.5,195.0L486.3,190.8L498.4,191.9L502.8,182.1L515.7,184.1L520.2,177.8L540.7,182.4L583.0,168.2L589.2,151.8L612.7,141.6L629.7,143.9L640.2,156.9L652.3,157.8L656.2,121.2L649.9,109.5L639.5,59.0L630.9,62.9L627.3,60.1L622.5,65.2L573.0,55.3L546.3,59.6L533.6,51.5L519.3,54.1L513.1,50.6L512.8,40.9L503.2,41.1L499.6,47.5L493.2,47.0L490.2,55.8L499.1,72.2L491.9,69.0L487.6,79.6L492.7,83.9L492.2,89.8L483.3,100.3L470.6,104.2L467.7,100.8L471.2,91.5L461.2,81.7L449.4,86.6L445.1,79.8L427.0,90.6L421.1,89.2L415.5,77.8L399.1,79.8L401.0,63.3L407.6,61.2L410.8,43.7L430.5,27.9L428.8,18.2L423.3,16.4L401.6,27.2L374.6,31.3L372.4,40.9L338.5,62.3L322.4,60.8L303.8,49.9L306.2,44.4L296.3,46.9L293.3,48.9L298.6,52.9L285.8,79.4L291.3,86.5L276.9,98.5L276.9,106.2L286.0,111.2L284.8,124.1L298.9,133.7L281.7,164.6L293.2,176.9L310.8,174.7L316.0,169.8L323.6,184.3L334.3,179.3L342.6,184.0L346.1,176.3L354.0,178.0L363.6,167.4L370.4,165.0L372.2,167.9L386.2,155.7Z", "x": 495.0, "y": 133.0}, "ALAGOAS": {"d": "M349.7,324.1L342.1,325.6L328.1,340.2L331.5,348.6L343.4,350.6L391.7,378.3L413.2,383.1L440.1,400.8L446.7,399.9L461.2,420.1L473.1,427.2L481.5,426.0L487.2,431.9L488.2,441.2L497.6,440.6L504.8,449.0L517.0,427.1L537.6,409.4L559.6,377.5L569.7,371.4L605.0,331.0L621.0,299.4L585.8,292.9L565.9,301.8L561.4,295.4L550.3,296.6L529.6,305.6L531.2,311.2L516.4,319.0L516.5,325.0L500.6,329.3L487.2,336.8L487.7,340.3L457.8,335.2L452.4,344.6L440.8,339.1L437.7,332.4L430.2,334.3L424.5,330.7L406.6,310.2L396.2,306.1L383.5,308.9L374.2,295.2L367.5,299.2L364.9,309.5L352.9,323.3Z", "x": 473.0, "y": 367.0}};
 function regiaoDe(loja){
@@ -1173,6 +1285,7 @@ function agruparCarregamentos(cars){
 var alertDismissed={};   /* chave do carregamento -> marco dispensado (min, só nesta sessão) */
 var alertShownKeys='';
 function alertasTempoExpedicao(){
+  if(isHist())return [];   /* histórico: sem popup de tempo estourado */
   var d=expData();if(!d||!d.cars)return [];
   var nowM=nowMinSP(),out=[];
   agruparCarregamentos(d.cars).forEach(function(g){
@@ -1200,7 +1313,7 @@ function alertasTempoExpedicao(){
 }
 function renderAlertasExpedicao(){
   var stack=document.getElementById('alert-stack');if(!stack)return;
-  if(state.screen!=='expedicao'){
+  if(state.screen!=='expedicao'||isHist()){
     if(alertShownKeys){stack.innerHTML='';alertShownKeys=''}
     return;
   }
@@ -1290,11 +1403,11 @@ function totalConferentesExp(d){
 }
 function renderExpedicao(){
   if(liveGate('expedicao'))return;
-  var dd=live.expedicao,d=dd.exp,c=d.counts_carr;
+  var dd=dataset('expedicao'),d=dd.exp,c=d.counts_carr;
   var pct=d.total_carregamentos?Math.round((c['LIBERADO']||0)/d.total_carregamentos*100):0;
   var html=topbar('expedicao','<b>'+d.total_lojas+' lojas</b> em '+d.total_carregamentos+' carregamentos · operação de '+esc(d.data)+'.');
   if(liveErr.expedicao)html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr.expedicao)+' Mostrando a leitura das '+clockSP(dd.at)+'.</div><button data-retry="expedicao">Tentar de novo</button></div>';
-  if(!d.total_lojas)html+='<div class="notice"><b>Sem programação.</b> Nenhuma loja lançada para a operação de '+esc(d.data)+' na planilha até agora. A operação começa às 14:00.</div>';
+  if(!d.total_lojas)html+='<div class="notice"><b>Sem programação'+(isHist()?' neste dia':'')+'.</b> Nenhuma loja lançada para a operação de '+esc(d.data)+' na planilha'+(isHist()?'.':' até agora. A operação começa às 14:00.')+'</div>';
   html+=kpis([['Carregamentos',d.total_carregamentos],['Total de Lojas',d.total_lojas],
     ['Liberados',c['LIBERADO']||0,'green'],['Em Conferência',c['EM CONFERÊNCIA']||0],
     ['Pendentes',d.carr_pendentes,d.carr_pendentes?'red':'white','Para conferir / aguardando'],
@@ -1330,7 +1443,7 @@ function renderExpedicao(){
   });
   html+='<section class="panel"><h2>Carregamentos <span>da expedição</span></h2>'
    +tools(statuses,'Buscar loja, placa ou conferente…')
-   +'<p class="count">Mostrando '+rows.length+' de '+grupos.length+' carregamentos · '+d.cars.length+' lojas · operação de '+esc(d.data)+' · leitura às '+clockSP(dd.at)+'</p>'
+   +'<p class="count">Mostrando '+rows.length+' de '+grupos.length+' carregamentos · '+d.cars.length+' lojas · operação de '+esc(d.data)+' · '+leituraTxt(dd)+'</p>'
    +(rows.length?'<div class="rows">'+rows.map(function(g){
       var sts=Object.keys(g.statuses);
       var pills=sts.length>1
@@ -1345,7 +1458,7 @@ function renderExpedicao(){
        +'<div class="meta">'+esc(g.data)+'</div>'
        +'<div style="display:flex;flex-wrap:wrap;gap:6px">'+pills+'</div></div>'}).join('')+'</div>'
      :'<div class="empty">Nenhum carregamento encontrado com esse filtro.</div>')
-   +'</section><footer>Lendo ao vivo da planilha a cada 60s. Operação de '+esc(d.data)+' · última leitura às '+clockSP(dd.at)+'.</footer>';
+   +'</section>'+footerTxt(dd,'operação de '+esc(d.data));
   app.innerHTML=html;
   bindTools();
 }
@@ -1353,7 +1466,7 @@ function renderExpedicao(){
 
 /* ---------- subtemas: tempos e produtividade ---------- */
 function liveGate(id,title){
-  if(live[id])return false;
+  if(dataset(id))return false;
   app.innerHTML=topbar(id,'Lendo a planilha…',title)
    +(liveErr[id]
      ?'<div class="alert"><div><b>Erro de leitura.</b> '+esc(liveErr[id])+'</div><button data-retry="'+id+'">Tentar de novo</button></div>'
@@ -1367,10 +1480,10 @@ function renderTempos(id){
   var isExp=(id==='expedicao');
   var title=isExp?'Liberados e seus Tempos':'Fornecedores Recebidos e seus Tempos';
   if(liveGate(id,title))return;
-  var html=topbar(id,'<b>'+esc(SHEETS[id].label)+'</b> · ao vivo da planilha',title);
+  var html=topbar(id,'<b>'+esc(SHEETS[id].label)+'</b> · '+(isHist()?'histórico de '+selDate:'ao vivo da planilha'),title);
   html+='<button class="backlink" data-geral="1">← Tela geral</button>';
   if(isExp){
-    var dd=live.expedicao,d=dd.exp,f=d.funil||{};
+    var dd=dataset('expedicao'),d=dd.exp,f=d.funil||{};
     if(liveErr.expedicao)html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr.expedicao)+' Mostrando a leitura das '+clockSP(dd.at)+'.</div><button data-retry="expedicao">Tentar de novo</button></div>';
     /* agrupado por carregamento (placa) via agruparCarregamentos: conjugado
        no mesmo bloco. Só entra carregamento com 100% das lojas liberadas;
@@ -1397,7 +1510,7 @@ function renderTempos(id){
      +sortChips('sort-tempos',[['maior','Maior tempo'],['menor','Menor tempo'],['chegada','Início']],state.sortTempos)+'</div>'
      +'<p class="count">Mostrando '+rows.length+' de '+grupos.length+' carregamentos liberados · '+totalLojasLib+' lojas'
      +(semHoraFinal?' · '+semHoraFinal+' sem hora final lançada':'')
-     +' · operação de '+esc(d.data)+' · leitura às '+clockSP(dd.at)+'</p>'
+     +' · operação de '+esc(d.data)+' · '+leituraTxt(dd)+'</p>'
      +(rows.length?'<div class="rows">'+rows.map(function(g){
         var finTxt=g.hr_final?'Finalizado às <b>'+esc(g.hr_final)+'</b>':'sem hora final lançada';
         var iniTxt=g.hr_inicial?'Início <b>'+esc(g.hr_inicial)+'</b>':'sem hora inicial lançada';
@@ -1408,10 +1521,10 @@ function renderTempos(id){
          +'<div class="meta">Finalizado<br>'+(g.hr_final?'<b>'+esc(g.hr_final)+'</b>':'sem hora final lançada')+'</div>'
          +'<div class="tempo">'+(g.tempo_min==null?'—':fmtDur(g.tempo_min))+'</div><div><span class="pill green">Liberado</span></div></div>'}).join('')+'</div>'
        :'<div class="empty">Nenhum carregamento liberado encontrado.</div>')
-     +'</section><footer>Lendo ao vivo da planilha a cada 60s. Operação de '+esc(d.data)+' · última leitura às '+clockSP(dd.at)+'.</footer>';
+     +'</section>'+footerTxt(dd,'operação de '+esc(d.data));
     app.innerHTML=html;bindTools();return;
   }
-  var dd=live[id],cars=dd.cars;
+  var dd=dataset(id),cars=dd.cars;
   if(liveErr[id])html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr[id])+' Mostrando a leitura das '+clockSP(dd.at)+'.</div><button data-retry="'+id+'">Tentar de novo</button></div>';
   var rec=cars.filter(function(x){return x.status==='FINALIZADA'||x.status==='DEVOLVIDO'})
     .map(function(x){var ch=parseHM(x.chegada),te=parseHM(x.termo);
@@ -1433,7 +1546,7 @@ function renderTempos(id){
   html+='<section class="panel"><h2>Recebidos <span>com seus tempos</span></h2>'
    +'<div class="tools"><input id="q" type="search" placeholder="Buscar fornecedor, placa ou conferente…" value="'+esc(state.q)+'" aria-label="Buscar">'
    +sortChips('sort-tempos',[['maior','Maior tempo'],['menor','Menor tempo'],['chegada','Chegada']],state.sortTempos)+'</div>'
-   +'<p class="count">Mostrando '+rows2.length+' de '+rec.length+' recebidos · leitura de '+todaySP()+' às '+clockSP(dd.at)+'</p>'
+   +'<p class="count">Mostrando '+rows2.length+' de '+rec.length+' recebidos · '+leituraTxt(dd)+'</p>'
    +(rows2.length?'<div class="rows">'+rows2.map(function(r){var x=r.car;
       return '<div class="row row-tempos"><div><div class="name">'+esc(x.fornecedor)+'</div><div class="meta">'
        +esc(x.placa||'Sem placa')+(x.conferente?' · '+esc(x.conferente):'')+(x.doca?' · Doca '+esc(x.doca):'')+'</div></div>'
@@ -1441,18 +1554,18 @@ function renderTempos(id){
        +'<div class="meta">Termo<br><b>'+esc(x.termo||'—')+'</b></div>'
        +'<div class="tempo">'+(r.tempo==null?'—':fmtDur(r.tempo))+'</div>'
        +'<div><span class="pill '+pillClass(x.status)+'">'+esc(x.status)+'</span></div></div>'}).join('')+'</div>'
-     :'<div class="empty">Nenhum fornecedor recebido ainda.</div>')
-   +'</section><footer>Lendo ao vivo da planilha a cada 60s. Última leitura: '+todaySP()+' às '+clockSP(dd.at)+'.</footer>';
+     :'<div class="empty">Nenhum fornecedor recebido '+(isHist()?'neste dia':'ainda')+'.</div>')
+   +'</section>'+footerTxt(dd);
   app.innerHTML=html;bindTools();
 }
 function renderProdutividade(id){
   var isExp=(id==='expedicao'),title='Produtividade dos Conferentes';
   if(liveGate(id,title))return;
-  var html=topbar(id,'<b>'+esc(SHEETS[id].label)+'</b> · ao vivo da planilha',title);
+  var html=topbar(id,'<b>'+esc(SHEETS[id].label)+'</b> · '+(isHist()?'histórico de '+selDate:'ao vivo da planilha'),title);
   html+='<button class="backlink" data-geral="1">← Tela geral</button>';
   var medals=['g','s','b'],q=norm(state.q);
   if(isExp){
-    var dd=live.expedicao,d=dd.exp;
+    var dd=dataset('expedicao'),d=dd.exp;
     if(liveErr.expedicao)html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr.expedicao)+' Mostrando a leitura das '+clockSP(dd.at)+'.</div><button data-retry="expedicao">Tentar de novo</button></div>';
     var conf=d.por_conferente.filter(function(x){return x.conferente!=='SEM CONFERENTE'});
     var sem=d.por_conferente.filter(function(x){return x.conferente==='SEM CONFERENTE'})[0];
@@ -1469,7 +1582,7 @@ function renderProdutividade(id){
     html+='<section class="panel"><h2>Todos os <span>Conferentes</span></h2>'
      +'<div class="tools"><input id="q" type="search" placeholder="Buscar conferente…" value="'+esc(state.q)+'" aria-label="Buscar">'
      +sortChips('sort-prod',[['producao','Carregamentos'],['liberados','Liberados'],['lojas','Lojas']],state.sortProd)+'</div>'
-     +'<p class="count">Mostrando '+rows.length+' de '+conf.length+' conferentes · operação de '+esc(d.data)+' · leitura às '+clockSP(dd.at)+'</p>'
+     +'<p class="count">Mostrando '+rows.length+' de '+conf.length+' conferentes · operação de '+esc(d.data)+' · '+leituraTxt(dd)+'</p>'
      +(function(){
         /* mesma tabela compacta do painel estático; SEM CONFERENTE entra
            como linha e o TOTAL é o do dia (com busca, soma os mostrados) */
@@ -1484,10 +1597,10 @@ function renderProdutividade(id){
           :totalConferentesExp(d);
         return tabelaConferentesExp(shown,total);
       })()
-     +'</section><footer>Lendo ao vivo da planilha a cada 60s. Operação de '+esc(d.data)+' · última leitura às '+clockSP(dd.at)+'.</footer>';
+     +'</section>'+footerTxt(dd,'operação de '+esc(d.data));
     app.innerHTML=html;bindTools();return;
   }
-  var dd=live[id],c=compute(dd.cars),prod=c.produtividade;
+  var dd=dataset(id),c=compute(dd.cars,refMinFor(dd.cars)),prod=c.produtividade;
   if(liveErr[id])html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr[id])+' Mostrando a leitura das '+clockSP(dd.at)+'.</div><button data-retry="'+id+'">Tentar de novo</button></div>';
   var totProd=prod.reduce(function(a,p){return a+p.producao},0);
   var totFin=prod.reduce(function(a,p){return a+p.finalizada},0);
@@ -1502,7 +1615,7 @@ function renderProdutividade(id){
   html+='<section class="panel"><h2>Todos os <span>Conferentes</span></h2>'
    +'<div class="tools"><input id="q" type="search" placeholder="Buscar conferente…" value="'+esc(state.q)+'" aria-label="Buscar">'
    +sortChips('sort-prod',[['producao','Produção'],['finalizadas','Finalizadas'],['processo','Em processo']],state.sortProd)+'</div>'
-   +'<p class="count">Mostrando '+rows2.length+' de '+prod.length+' conferentes · leitura de '+todaySP()+' às '+clockSP(dd.at)+'</p>'
+   +'<p class="count">Mostrando '+rows2.length+' de '+prod.length+' conferentes · '+leituraTxt(dd)+'</p>'
    +(rows2.length?'<div class="rows">'+rows2.map(function(p,i){
       var part=totProd?Math.round(p.producao/totProd*100):0;
       return '<div class="row row-prod"><div>'+(i<3&&p.producao>0?'<span class="medal '+medals[i]+'" style="width:36px;height:36px;font-size:17px">'+(i+1)+'</span>':'<span class="num" style="color:var(--muted)">'+(i+1)+'</span>')+'</div>'
@@ -1512,9 +1625,9 @@ function renderProdutividade(id){
        +'<div class="num hide-m">'+p.devolvido+'<small>Devolvidos</small></div>'
        +'<div class="num hide-m">'+p.em_processo+'<small>Em processo</small></div>'
        +'<div class="num" style="color:var(--yellow)">'+part+'%<small>Participação</small></div></div>'}).join('')+'</div>'
-     :'<div class="empty">Nenhum conferente na planilha ainda.</div>')
+     :'<div class="empty">Nenhum conferente na planilha '+(isHist()?'neste dia':'ainda')+'.</div>')
    +(c.semConferente?'<div class="meta-line" style="margin-top:12px">Carros sem conferente: <b>'+c.semConferente+'</b>.</div>':'')
-   +'</section><footer>Lendo ao vivo da planilha a cada 60s. Última leitura: '+todaySP()+' às '+clockSP(dd.at)+'.</footer>';
+   +'</section>'+footerTxt(dd);
   app.innerHTML=html;bindTools();
 }
 
@@ -1528,6 +1641,7 @@ function renderNav(){
   nav.innerHTML=Object.keys(SHEETS).map(function(id){
     var s=SHEETS[id],small;
     if(loading[id])small='atualizando…';
+    else if(isHist())small='histórico · '+selDate.slice(0,5);
     else if(live[id])small='ao vivo · '+clockSP(live[id].at);
     else if(liveErr[id])small='erro de leitura';
     else small='ao vivo';
@@ -1546,11 +1660,114 @@ function renderNav(){
      +'</div>'}).join('');
   nav.querySelectorAll('[data-screen]').forEach(function(b){b.addEventListener('click',function(){
     state.screen=b.dataset.screen;state.view=b.dataset.view||'geral';state.q='';state.filter='TODOS';render();window.scrollTo(0,0);
-    fetchSheet(state.screen);
+    if(!isHist()||!live[state.screen])fetchSheet(state.screen);
   })});
+}
+/* ---------- calendário de histórico ---------- */
+var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho',
+  'Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var availCache={sig:'',set:{}};
+/* dias com alguma linha nas planilhas (ponto verde no calendário) */
+function datasComDados(){
+  var sig=Object.keys(SHEETS).map(function(id){
+    return live[id]?live[id].at.getTime():0}).join('|');
+  if(availCache.sig===sig)return availCache.set;
+  var set={},anoAtual=+spParts(new Date()).year;
+  Object.keys(SHEETS).forEach(function(id){
+    var rows=(live[id]&&live[id].rows)||[];
+    for(var i=1;i<rows.length;i++){
+      var ds=parseDateStr(cell(rows[i],0));if(!ds)continue;
+      var k=dateKeyFromStr(ds);
+      if(Math.floor(k/10000)<2020)k=anoAtual*10000+(k%10000);
+      set[k]=1;
+    }
+  });
+  availCache={sig:sig,set:set};
+  return set;
+}
+function scrollParaDash(){
+  if(window.innerWidth<=860)window.scrollTo(0,Math.max(0,app.offsetTop-52));
+}
+function selecionarData(key){
+  if(key>=todayKeySP()){goLive();return}   /* hoje = ao vivo */
+  selDate=keyToDateStr(key);
+  state.q='';state.filter='TODOS';
+  /* garante as três planilhas lidas para o histórico de todas as telas */
+  Object.keys(SHEETS).forEach(function(id){if(!live[id])fetchSheet(id)});
+  render();
+  scrollParaDash();
+  if(window.innerWidth>860){
+    var b=document.querySelector('.cal-day[data-key="'+key+'"]');
+    if(b)b.focus();
+  }
+}
+function goLive(){
+  selDate=null;
+  var p=spParts(new Date());
+  calCursor={y:+p.year,m:+p.month-1};
+  state.q='';state.filter='TODOS';
+  render();
+  scrollParaDash();
+  fetchSheet(state.screen);
+}
+function renderCalendar(){
+  var el=document.getElementById('calendar');if(!el)return;
+  var p=spParts(new Date()),anoHoje=+p.year,mesHoje=+p.month-1;
+  if(!calCursor)calCursor={y:anoHoje,m:mesHoje};
+  var y=calCursor.y,m=calCursor.m;
+  var tk=todayKeySP(),selKey=selDate?dateKeyFromStr(selDate):tk;
+  var comDados=datasComDados();
+  var primeiroDow=new Date(Date.UTC(y,m,1)).getUTCDay();
+  var diasNoMes=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  var cells='';
+  for(var i=0;i<primeiroDow;i++)cells+='<span class="cal-blank"></span>';
+  for(var d=1;d<=diasNoMes;d++){
+    var k=y*10000+(m+1)*100+d,futuro=k>tk;
+    cells+='<button class="cal-day'+(k===tk?' today':'')+(k===selKey?' selected':'')+'"'
+     +' data-key="'+k+'"'+(futuro?' disabled':'')
+     +' aria-label="'+pad(d)+'/'+pad(m+1)+'/'+y+(k===tk?' (hoje)':'')+'"'
+     +' aria-pressed="'+(k===selKey)+'">'+d
+     +(comDados[k]?'<span class="cal-dot"></span>':'')+'</button>';
+  }
+  var semProximo=(y>anoHoje)||(y===anoHoje&&m>=mesHoje);
+  el.innerHTML='<div class="cal" aria-label="Calendário de histórico">'
+   +'<div class="cal-top"><span class="cal-label">Histórico</span>'
+   +(isHist()?'<span class="cal-mode hist">'+selDate+'</span>'
+             :'<span class="cal-mode live">● Ao vivo</span>')
+   +'</div>'
+   +'<div class="cal-head">'
+   +'<button class="cal-nav" data-cal-prev="1" aria-label="Mês anterior">‹</button>'
+   +'<div class="cal-month">'+MESES[m]+' <span>'+y+'</span></div>'
+   +'<button class="cal-nav" data-cal-next="1" aria-label="Mês seguinte"'+(semProximo?' disabled':'')+'>›</button>'
+   +'</div>'
+   +'<div class="cal-week"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>'
+   +'<div class="cal-grid">'+cells+'</div>'
+   +'<button class="cal-live '+(isHist()?'off':'on')+'" id="cal-live">● Ao vivo'
+   +'<small>'+(isHist()?'voltar para hoje, em tempo real':'tempo real · atualiza a cada 60s')+'</small></button>'
+   +'<p class="cal-hint">'+(isHist()
+      ?'Você está vendo <b>'+selDate+'</b>. Toque em outro dia ou em <b>Ao vivo</b>.'
+      :'Toque num dia para ver como foi a operação. <b>Ponto verde</b> = dia com dados na planilha.')
+   +'</p></div>';
+  el.querySelector('[data-cal-prev]').addEventListener('click',function(){
+    calCursor.m--;if(calCursor.m<0){calCursor.m=11;calCursor.y--}
+    renderCalendar();
+    var b=el.querySelector('[data-cal-prev]');if(b)b.focus();
+  });
+  var bn=el.querySelector('[data-cal-next]');
+  if(bn)bn.addEventListener('click',function(){
+    if(bn.disabled)return;
+    calCursor.m++;if(calCursor.m>11){calCursor.m=0;calCursor.y++}
+    renderCalendar();
+    var b=document.querySelector('[data-cal-next]');if(b&&!b.disabled)b.focus();
+  });
+  el.querySelectorAll('.cal-day[data-key]').forEach(function(b){
+    b.addEventListener('click',function(){selecionarData(+b.dataset.key)});
+  });
+  document.getElementById('cal-live').addEventListener('click',goLive);
 }
 function render(){
   renderNav();
+  renderCalendar();
   renderSideFunnel();
   if(state.view==='tempos')renderTempos(state.screen);
   else if(state.view==='produtividade')renderProdutividade(state.screen);
@@ -1563,7 +1780,7 @@ fetchSheet('flv');
 fetchSheet('pereciveis');
 fetchSheet('expedicao');
 setInterval(function(){
-  if(document.hidden)return;
+  if(document.hidden||isHist())return;   /* auto-refresh só no ao vivo */
   fetchSheet(state.screen);
 },60000);
 /* popup de tempo estourado: além de cada atualização dos dados
@@ -1575,7 +1792,7 @@ setInterval(function(){
   renderAlertasExpedicao();
 },60000);
 document.addEventListener('visibilitychange',function(){
-  if(!document.hidden)fetchSheet(state.screen);
+  if(!document.hidden&&!isHist())fetchSheet(state.screen);
 });
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body>
