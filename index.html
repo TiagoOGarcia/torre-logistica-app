@@ -157,7 +157,7 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .side-funnel h2::before{display:none}
 .side-funnel .fsub{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;line-height:1.4}
 .funnel-wrap{position:relative;flex:1;min-height:0}
-.funnel{height:100%;overflow-y:auto;overflow-x:hidden;padding:3px 28px 3px 2px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin}
+.funnel{height:100%;overflow-y:auto;overflow-x:hidden;padding:3px 2px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin}
 .fstep{flex:1 0 auto;align-self:center;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:78px;border-radius:12px;padding:9px 9px;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.20);box-shadow:0 10px 20px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.35)}
 .fstep .fv{overflow-wrap:break-word;max-width:100%}
 .funnel-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center;line-height:1.5;padding:16px 6px;min-height:130px;font-size:14px}
@@ -166,9 +166,6 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .fstep .fl{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;opacity:.92;line-height:1.35}
 .fstep .fv{font-family:"Barlow Condensed",sans-serif;font-size:27px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 .fstep .fd{font-size:11px;font-weight:700;opacity:.95;line-height:1.35}
-.farrow{position:absolute;right:3px;top:5px;bottom:5px;width:14px;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1}
-.farrow .shaft{flex:1;width:5px;border-radius:99px;background:linear-gradient(180deg,var(--yellow),#ff7a00,var(--red))}
-.farrow .tip{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:14px solid var(--red);margin-top:-2px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .tools input{flex:1 1 240px;min-height:42px;border-radius:10px;border:1px solid var(--hair);background:rgba(0,0,0,.30);color:#fff;padding:0 14px;outline:none;min-width:0;font-size:14px}
 .tools input::placeholder{color:var(--faint)}
@@ -796,7 +793,7 @@ function funnelBlock(sub,steps){
   var widths=[100,92,84,76,68];
   var cols=['linear-gradient(135deg,#f7b733,#e07b00)','linear-gradient(135deg,#f0832e,#d63a1e)','linear-gradient(135deg,#d81e26,#8f0a12)','linear-gradient(135deg,#7c3aed,#4c1d95)','linear-gradient(135deg,#57101d,#2a050d)'];
   return '<section class="panel side-funnel"><h2>Tempo da <span>Operação</span></h2><div class="fsub">'+esc(sub)+'</div>'
-   +'<div class="funnel-wrap"><div class="farrow"><div class="shaft"></div><div class="tip"></div></div><div class="funnel">'
+   +'<div class="funnel-wrap"><div class="funnel">'
    +steps.map(function(st,i){
      var last=(i===steps.length-1);
      var w=last?widths[4]:widths[Math.min(i,3)];
