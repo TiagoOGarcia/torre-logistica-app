@@ -193,6 +193,8 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .row-carr .fin{display:none;color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:3px;font-variant-numeric:tabular-nums}
 .row-carr .fin b{color:#fff}
 .row-prod{grid-template-columns:44px minmax(0,1.4fr) repeat(4,.62fr) .8fr}
+.row-prod-exp{grid-template-columns:44px minmax(0,1.4fr) repeat(5,.58fr) .75fr}
+.rows .row.row-prod-total{background:rgba(255,179,0,.09);border-color:rgba(255,179,0,.45)}
 .row-prod .num{font-family:"Barlow Condensed",sans-serif;font-size:27px;font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
 .row-prod .num small{display:block;font-family:Archivo,sans-serif;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-top:4px}
 .partbar{height:7px;background:rgba(0,0,0,.42);border-radius:99px;overflow:hidden;margin-top:7px}
@@ -294,6 +296,8 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .row-carr>div:last-child{display:none}
  .row-prod{grid-template-columns:36px minmax(0,1fr) .55fr .7fr}
  .row-prod .hide-m{display:none}
+ /* Expedição: BDV continua visível no celular (Carreg. + BDV + Participação) */
+ .row.row-prod-exp{grid-template-columns:32px minmax(0,1fr) .5fr .5fr .66fr;gap:8px;padding:11px 10px}
  nav button{padding:10px 7px;font-size:12.5px;text-align:center;border-radius:11px}
  nav button small{font-size:10.5px}
  #side-funnel{flex:none}
@@ -573,20 +577,38 @@ function mapExpedicao(rows){
   Object.keys(loadings).forEach(function(p){var k=disp(loadings[p]);countsCarr[k]=(countsCarr[k]||0)+1});
   ['LIBERADO','EM CONFERÊNCIA','PARA CONFERIR','AGUARDANDO VEÍCULO','BDV'].forEach(function(k){
     if(!(k in counts))counts[k]=0;if(!(k in countsCarr))countsCarr[k]=0});
+  /* KPI geral de pendentes: carregamento que ninguém pegou
+     (PARA CONFERIR / AGUARDANDO VEÍCULO) — regra mantida */
   var pendentes=Object.keys(loadings).filter(function(p){
     return loadings[p]==='PARA CONFERIR'||loadings[p]==='AGUARDANDO VEICULO'}).length;
+  /* Pendentes POR CONFERENTE (Tiago, 2026-12-19): quantidade faltante de
+     carros que o conferente pegou e ainda não deu para fazer o BDV —
+     placas em que ele tem loja EM CONFERÊNCIA / PARA CONFERIR /
+     AGUARDANDO e o carregamento ainda não está BDV nem LIBERADO.
+     SEM CONFERENTE continua contando o que ninguém pegou
+     (só PARA CONFERIR / AGUARDANDO). */
   var porConf={};
   day.forEach(function(x){
     var nome=x.conferente||'SEM CONFERENTE';
-    var e=porConf[nome]=porConf[nome]||{conferente:nome,lojas:0,placas:{}};
-    e.lojas++;if(plateOk(x.placa))e.placas[x.placa]=1;
+    var e=porConf[nome]=porConf[nome]||{conferente:nome,lojas:0,placas:{},placasPendentes:{}};
+    e.lojas++;
+    if(plateOk(x.placa)){
+      e.placas[x.placa]=1;
+      var pendenteDele=(nome==='SEM CONFERENTE'
+        ?(x.status_norm==='PARA CONFERIR'||x.status_norm==='AGUARDANDO VEICULO')
+        :(x.status_norm==='EM CONFERENCIA'||x.status_norm==='PARA CONFERIR'
+          ||x.status_norm==='AGUARDANDO VEICULO'));
+      if(pendenteDele)e.placasPendentes[x.placa]=1;
+    }
   });
   var porConferente=Object.keys(porConf).map(function(nome){
     var e=porConf[nome],placas=Object.keys(e.placas);
     return {conferente:nome,lojas:e.lojas,carregamentos:placas.length,
       liberados:placas.filter(function(p){return loadings[p]==='LIBERADO'}).length,
-      pendentes:placas.filter(function(p){
-        return loadings[p]==='PARA CONFERIR'||loadings[p]==='AGUARDANDO VEICULO'}).length};
+      /* BDV do conferente: placas distintas dele com status do carregamento BDV */
+      bdv:placas.filter(function(p){return loadings[p]==='BDV'}).length,
+      pendentes:Object.keys(e.placasPendentes).filter(function(p){
+        return loadings[p]!=='BDV'&&loadings[p]!=='LIBERADO'}).length};
   });
   var regioes={};
   ['PERNAMBUCO','PARAÍBA','ALAGOAS'].forEach(function(reg){
@@ -1074,7 +1096,9 @@ function renderExpedicao(){
       return '<div class="row"><div class="name" style="display:flex;align-items:center;gap:10px">'
        +(i<3&&x.conferente!=='SEM CONFERENTE'?'<span class="medal '+medals[i]+'" style="width:28px;height:28px;font-size:15px">'+(i+1)+'</span>':'')
        +esc(x.conferente)+'</div><div class="meta">'+x.carregamentos+' carreg.</div><div class="meta">'+x.lojas+' lojas</div>'
-       +'<div><span class="pill '+(x.liberados?'green':'gray')+'">'+x.liberados+' liberado'+(x.liberados===1?'':'s')+'</span></div></div>'}).join('')
+       +'<div style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill '+(x.liberados?'green':'gray')+'">'+x.liberados+' liberado'+(x.liberados===1?'':'s')+'</span>'
+       +'<span class="pill '+(x.bdv?'bdv':'gray')+'">'+x.bdv+' BDV</span>'
+       +'<span class="pill '+(x.pendentes?'red':'gray')+'">'+x.pendentes+' pendente'+(x.pendentes===1?'':'s')+'</span></div></div>'}).join('')
     +'</div>':'<div class="empty">Nenhum conferente lançado ainda.</div>')
     +'</section></div>';
   html+=mainCol;
@@ -1262,15 +1286,26 @@ function renderProdutividade(id){
      +'<p class="count">Mostrando '+rows.length+' de '+conf.length+' conferentes · operação de '+esc(d.data)+' · leitura às '+clockSP(dd.at)+'</p>'
      +(rows.length?'<div class="rows">'+rows.map(function(x,i){
         var part=totCarr?Math.round(x.carregamentos/totCarr*100):0;
-        return '<div class="row row-prod"><div>'+(i<3?'<span class="medal '+medals[i]+'" style="width:36px;height:36px;font-size:17px">'+(i+1)+'</span>':'<span class="num" style="color:var(--muted)">'+(i+1)+'</span>')+'</div>'
+        return '<div class="row row-prod row-prod-exp"><div>'+(i<3?'<span class="medal '+medals[i]+'" style="width:36px;height:36px;font-size:17px">'+(i+1)+'</span>':'<span class="num" style="color:var(--muted)">'+(i+1)+'</span>')+'</div>'
          +'<div><div class="name">'+esc(x.conferente)+'</div><div class="partbar"><i style="width:'+part+'%"></i></div></div>'
          +'<div class="num">'+x.carregamentos+'<small>Carreg.</small></div>'
          +'<div class="num hide-m">'+x.lojas+'<small>Lojas</small></div>'
          +'<div class="num hide-m" style="color:#39e58c">'+x.liberados+'<small>Liberados</small></div>'
+         +'<div class="num" style="color:#c084fc">'+x.bdv+'<small>BDV</small></div>'
          +'<div class="num hide-m" style="color:#ff8a93">'+x.pendentes+'<small>Pendentes</small></div>'
-         +'<div class="num" style="color:var(--yellow)">'+part+'%<small>Participação</small></div></div>'}).join('')+'</div>'
+         +'<div class="num" style="color:var(--yellow)">'+part+'%<small>Participação</small></div></div>'}).join('')
+       /* linha de total: soma das colunas dos conferentes mostrados */
+       +'<div class="row row-prod row-prod-exp row-prod-total"><div></div>'
+       +'<div class="name">TOTAL</div>'
+       +'<div class="num">'+rows.reduce(function(a,x){return a+x.carregamentos},0)+'<small>Carreg.</small></div>'
+       +'<div class="num hide-m">'+rows.reduce(function(a,x){return a+x.lojas},0)+'<small>Lojas</small></div>'
+       +'<div class="num hide-m" style="color:#39e58c">'+rows.reduce(function(a,x){return a+x.liberados},0)+'<small>Liberados</small></div>'
+       +'<div class="num" style="color:#c084fc">'+rows.reduce(function(a,x){return a+x.bdv},0)+'<small>BDV</small></div>'
+       +'<div class="num hide-m" style="color:#ff8a93">'+rows.reduce(function(a,x){return a+x.pendentes},0)+'<small>Pendentes</small></div>'
+       +'<div class="num" style="color:var(--yellow)">'+(totCarr?Math.round(rows.reduce(function(a,x){return a+x.carregamentos},0)/totCarr*100):0)+'%<small>Participação</small></div></div>'
+       +'</div>'
        :'<div class="empty">Nenhum conferente encontrado.</div>')
-     +(sem?'<div class="meta-line" style="margin-top:12px">Sem conferente: <b>'+sem.carregamentos+' carregamentos</b> · '+sem.lojas+' lojas aguardando.</div>':'')
+     +(sem?'<div class="meta-line" style="margin-top:12px">Sem conferente: <b>'+sem.carregamentos+' carregamentos</b> · '+sem.lojas+' lojas · <b>'+sem.pendentes+' pendente'+(sem.pendentes===1?'':'s')+'</b> que ninguém pegou.</div>':'')
      +'</section><footer>Lendo ao vivo da planilha a cada 60s. Operação de '+esc(d.data)+' · última leitura às '+clockSP(dd.at)+'.</footer>';
     app.innerHTML=html;bindTools();return;
   }
