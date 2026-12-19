@@ -452,6 +452,11 @@ function duracaoMin(ini,fim){if(ini==null||fim==null)return null;
 function mapExpedicao(rows){
   var nowP=spParts(new Date()),anoAtual=+nowP.year;
   var todayKey=anoAtual*10000+(+nowP.month)*100+(+nowP.day);
+  /* HR INICIAL e HR FINAL pelo cabeçalho (fallback M/N): a hora finalizada
+     vem SOMENTE da HR FINAL — HR INICIAL nunca entra como final */
+  var hExp=rows[0]||[];
+  var ixIni=headerIndex(hExp,['HR INICIAL']);if(ixIni<0)ixIni=12;
+  var ixFin=headerIndex(hExp,['HR FINAL']);if(ixFin<0)ixFin=13;
   var all=[];
   for(var i=1;i<rows.length;i++){var r=rows[i];
     var ds=parseDateStr(cell(r,0));if(!ds)continue;
@@ -462,7 +467,7 @@ function mapExpedicao(rows){
     all.push({key:yy*10000+mm*100+dd,data:pad(dd)+'/'+pad(mm)+'/'+yy,
       loja:cell(r,1),placa:cell(r,4).toUpperCase(),conferente:conf,
       status_norm:norm(cell(r,11)),
-      hr_inicial:parseTimeLoose(cell(r,12)),hr_final:parseTimeLoose(cell(r,13))});
+      hr_inicial:parseTimeLoose(cell(r,ixIni)),hr_final:parseTimeLoose(cell(r,ixFin))});
   }
   function disp(s){return s==='EM CONFERENCIA'?'EM CONFERÊNCIA':
     s==='AGUARDANDO VEICULO'?'AGUARDANDO VEÍCULO':(s||'—')}
@@ -1033,8 +1038,11 @@ function renderTempos(id){
     if(liveErr.expedicao)html+='<div class="alert"><div><b>Última atualização falhou.</b> '+esc(liveErr.expedicao)+' Mostrando a leitura das '+clockSP(dd.at)+'.</div><button data-retry="expedicao">Tentar de novo</button></div>';
     /* agrupado por carregamento (placa): conjugado mostra as lojas juntas
        no mesmo bloco — "Loja 01 / Loja 02 / Loja 03 - Placa XXX".
-       Só entra carregamento com 100% das lojas liberadas; hora finalizada
-       é a maior HR FINAL das lojas e o tempo vai do menor HR INICIAL até ela. */
+       Só entra carregamento com 100% das lojas liberadas. Hora finalizada
+       vem SOMENTE da HR FINAL (a maior das lojas): sem HR FINAL lançada,
+       mostra "sem hora final lançada" e NÃO calcula tempo — a HR INICIAL
+       aparece separada, rotulada como início, nunca como finalizada.
+       Tempo total só com HR INICIAL e HR FINAL preenchidas. */
     var gruposMap={},gruposOrdem=[];
     d.cars.forEach(function(x,idx){
       var placaOk=!!x.placa&&x.placa.charAt(0)!=='#';
@@ -1081,8 +1089,9 @@ function renderTempos(id){
     var totalLojasLib=grupos.reduce(function(a,g){return a+g.lojas.length},0);
     var conjugados=grupos.filter(function(g){return g.conjugado}).length;
     var temposLib=grupos.map(function(g){return g.tempo_min}).filter(function(v){return v!=null});
+    var semHoraFinal=grupos.filter(function(g){return !g.hr_final}).length;
     html+=kpis([['Carregamentos Liberados',grupos.length,'green'],['Lojas Liberadas',totalLojasLib,'green'],
-      ['Tempo Médio até Liberar',temposLib.length?fmtDur(avg(temposLib)):'—','white',temposLib.length?temposLib.length+' carregamentos com horário':'sem horário lançado'],
+      ['Tempo Médio até Liberar',temposLib.length?fmtDur(avg(temposLib)):'—','white',temposLib.length?temposLib.length+' com início e hora final lançados':'sem hora final lançada'],
       ['Em Conferência',d.counts_carr['EM CONFERÊNCIA']||0],['BDV',d.counts_carr['BDV']||0,'purple','média '+(f.bdv_media_min!=null?fmtDur(f.bdv_media_min):'—')]]);
     var q=norm(state.q);
     var rows=grupos.filter(function(g){return !q||norm(g.titulo).indexOf(q)>-1||norm(g.placa).indexOf(q)>-1||norm(g.conferentes).indexOf(q)>-1});
@@ -1095,12 +1104,17 @@ function renderTempos(id){
      +(conjugados?'<span class="hint">'+conjugados+' conjugado'+(conjugados===1?'':'s')+'</span>':'')+'</h2>'
      +'<div class="tools"><input id="q" type="search" placeholder="Buscar loja, placa ou conferente…" value="'+esc(state.q)+'" aria-label="Buscar">'
      +sortChips('sort-tempos',[['maior','Maior tempo'],['menor','Menor tempo'],['chegada','Início']],state.sortTempos)+'</div>'
-     +'<p class="count">Mostrando '+rows.length+' de '+grupos.length+' carregamentos liberados · '+totalLojasLib+' lojas · operação de '+esc(d.data)+' · leitura às '+clockSP(dd.at)+'</p>'
+     +'<p class="count">Mostrando '+rows.length+' de '+grupos.length+' carregamentos liberados · '+totalLojasLib+' lojas'
+     +(semHoraFinal?' · '+semHoraFinal+' sem hora final lançada':'')
+     +' · operação de '+esc(d.data)+' · leitura às '+clockSP(dd.at)+'</p>'
      +(rows.length?'<div class="rows">'+rows.map(function(g){
+        var finTxt=g.hr_final?'Finalizado às <b>'+esc(g.hr_final)+'</b>':'sem hora final lançada';
+        var iniTxt=g.hr_inicial?'Início <b>'+esc(g.hr_inicial)+'</b>':'sem hora inicial lançada';
         return '<div class="row row-tempos row-carr"><div><div class="name">'+esc(g.titulo)+'</div>'
          +'<div class="meta">'+(g.conjugado?'Conjugado · '+g.lojas.length+' lojas · ':'')+esc(g.regioes)+' · '+esc(g.conferentes)+'</div>'
-         +'<div class="fin">Finalizado às <b>'+esc(g.hr_final||'—')+'</b>'+(g.hr_inicial?' · Início '+esc(g.hr_inicial):'')+'</div></div>'
-         +'<div class="meta">Início<br><b>'+esc(g.hr_inicial||'—')+'</b></div><div class="meta">Finalizado<br><b>'+esc(g.hr_final||'—')+'</b></div>'
+         +'<div class="fin">'+iniTxt+' · '+finTxt+'</div></div>'
+         +'<div class="meta">Início<br>'+(g.hr_inicial?'<b>'+esc(g.hr_inicial)+'</b>':'sem hora inicial lançada')+'</div>'
+         +'<div class="meta">Finalizado<br>'+(g.hr_final?'<b>'+esc(g.hr_final)+'</b>':'sem hora final lançada')+'</div>'
          +'<div class="tempo">'+(g.tempo_min==null?'—':fmtDur(g.tempo_min))+'</div><div><span class="pill green">Liberado</span></div></div>'}).join('')+'</div>'
        :'<div class="empty">Nenhum carregamento liberado encontrado.</div>')
      +'</section><footer>Lendo ao vivo da planilha a cada 60s. Operação de '+esc(d.data)+' · última leitura às '+clockSP(dd.at)+'.</footer>';
