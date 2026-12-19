@@ -203,8 +203,28 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .row-carr .fin{display:none;color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:3px;font-variant-numeric:tabular-nums}
 .row-carr .fin b{color:#fff}
 .row-prod{grid-template-columns:44px minmax(0,1.4fr) repeat(4,.62fr) .8fr}
-.row-prod-exp{grid-template-columns:44px minmax(0,1.4fr) repeat(5,.58fr) .75fr}
 .rows .row.row-prod-total{background:rgba(255,179,0,.09);border-color:rgba(255,179,0,.45)}
+/* tabela compacta POR CONFERENTE, igual ao painel estático do WhatsApp:
+   uma linha fina por conferente, zebrada sutil, sem cartões */
+.conf-table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.conf-table col.c-name{width:36%}
+.conf-table col.c-num{width:12.8%}
+.conf-table th{font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:2px 4px 8px;border-bottom:1px solid rgba(255,255,255,.20);white-space:nowrap;overflow:hidden}
+.conf-table th:first-child{text-align:left;padding-left:8px}
+.conf-table td{padding:7px 4px;font-size:15px;font-weight:700;text-align:center;color:#fff;border-bottom:1px solid rgba(255,255,255,.05)}
+.conf-table tbody tr:nth-child(even){background:rgba(255,255,255,.035)}
+.conf-table td.conf-name{text-align:left;padding-left:8px;text-transform:uppercase;letter-spacing:.02em}
+.conf-who{display:flex;align-items:center;gap:8px;min-width:0}
+.conf-who .nm{overflow-wrap:anywhere;min-width:0}
+.conf-table .medal{width:22px;height:22px;font-size:13px}
+.conf-table td.zero{color:var(--faint);font-weight:600}
+.conf-table td.v-lib{color:#6ff2ab}
+.conf-table td.v-bdv{color:#d8b4fe}
+.conf-table td.v-pend{color:#ff8a93}
+.conf-table tr.sem td{color:var(--muted)}
+.conf-table tr.sem td.zero{color:var(--faint)}
+.conf-table tfoot td{border-top:1px solid rgba(255,179,0,.5);border-bottom:0;background:rgba(255,179,0,.08);font-weight:800;padding:9px 4px}
+.conf-table tfoot td.conf-name{color:var(--yellow);letter-spacing:.05em}
 .row-prod .num{font-family:"Barlow Condensed",sans-serif;font-size:27px;font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
 .row-prod .num small{display:block;font-family:Archivo,sans-serif;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-top:4px}
 .partbar{height:7px;background:rgba(0,0,0,.42);border-radius:99px;overflow:hidden;margin-top:7px}
@@ -253,8 +273,15 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .row-carr>div:last-child{display:none}
  .row-prod{grid-template-columns:36px minmax(0,1fr) .55fr .7fr}
  .row-prod .hide-m{display:none}
- /* Expedição: BDV continua visível no celular (Carreg. + BDV + Participação) */
- .row.row-prod-exp{grid-template-columns:32px minmax(0,1fr) .5fr .5fr .66fr;gap:8px;padding:11px 10px}
+ .conf-table col.c-name{width:31%}
+ .conf-table col.c-num{width:13.8%}
+ .conf-table th{font-size:12.5px;letter-spacing:.02em;padding:2px 1px 7px}
+ .conf-table th:first-child{padding-left:4px}
+ .conf-table td{font-size:13.5px;padding:6px 1px}
+ .conf-table td.conf-name{padding-left:4px}
+ .conf-who{gap:6px}
+ .conf-table .medal{width:19px;height:19px;font-size:12px}
+ .conf-table tfoot td{padding:8px 1px}
  nav button{padding:10px 7px;font-size:12.5px;text-align:center;border-radius:11px}
  nav button small{font-size:10.5px}
  #side-funnel{flex:none}
@@ -1074,6 +1101,39 @@ function agruparCarregamentos(cars){
       hr_final:finAdj==null?'':fmtClock(finAdj%1440),tempo_min:tempo};
   });
 }
+/* Tabela compacta POR CONFERENTE, igual ao painel estático do WhatsApp:
+   CONFERENTE | CARREG. | LOJAS | LIBERADOS | BDV | PENDENTES, medalhas
+   1/2/3 ao lado do nome, linha SEM CONFERENTE (se houver) e TOTAL no fim.
+   O TOTAL do dia segue o estático: carregamentos = placas distintas do
+   dia, liberados/BDV/pendentes = carregamentos por status (não é a soma
+   da coluna, pois uma placa pode aparecer em dois conferentes). */
+function tabelaConferentesExp(rows,total){
+  var medals=['g','s','b'];
+  function num(v,cls){return '<td class="'+(v?cls:'zero')+'">'+v+'</td>'}
+  function linha(x,i){
+    var sem=x.conferente==='SEM CONFERENTE';
+    return '<tr'+(sem?' class="sem"':'')+'><td class="conf-name"><span class="conf-who">'
+     +(i<3&&!sem?'<span class="medal '+medals[i]+'">'+(i+1)+'</span>':'')
+     +'<span class="nm">'+esc(x.conferente)+'</span></span></td>'
+     +num(x.carregamentos,'')+num(x.lojas,'')
+     +num(x.liberados,'v-lib')+num(x.bdv,'v-bdv')+num(x.pendentes,'v-pend')
+     +'</tr>';
+  }
+  return '<table class="conf-table"><colgroup><col class="c-name">'
+   +'<col class="c-num"><col class="c-num"><col class="c-num"><col class="c-num"><col class="c-num"></colgroup>'
+   +'<thead><tr><th>Conferente</th><th>Carreg.</th><th>Lojas</th>'
+   +'<th><span class="lbl-full">Liberados</span><span class="lbl-short">Liber.</span></th><th>BDV</th>'
+   +'<th><span class="lbl-full">Pendentes</span><span class="lbl-short">Pend.</span></th>'
+   +'</tr></thead>'
+   +'<tbody>'+rows.map(linha).join('')+'</tbody>'
+   +'<tfoot><tr><td class="conf-name">Total</td><td>'+total.carregamentos+'</td><td>'+total.lojas+'</td>'
+   +'<td>'+total.liberados+'</td><td>'+total.bdv+'</td><td>'+total.pendentes+'</td>'
+   +'</tr></tfoot></table>';
+}
+function totalConferentesExp(d){
+  return {carregamentos:d.total_carregamentos,lojas:d.total_lojas,
+    liberados:d.carr_liberado,bdv:d.counts_carr['BDV']||0,pendentes:d.carr_pendentes};
+}
 function renderExpedicao(){
   if(liveGate('expedicao'))return;
   var dd=live.expedicao,d=dd.exp,c=d.counts_carr;
@@ -1099,16 +1159,9 @@ function renderExpedicao(){
     var as=a.conferente==='SEM CONFERENTE'?1:0,bs=b.conferente==='SEM CONFERENTE'?1:0;
     return as-bs||b.carregamentos-a.carregamentos||b.lojas-a.lojas||a.conferente.localeCompare(b.conferente)});
   var ativos=conf.filter(function(x){return x.conferente!=='SEM CONFERENTE'}).length;
-  var medals=['g','s','b'];
   mainCol+='<section class="panel"><h2>Por Conferente <span>'+ativos+' ativos</span></h2>'
-    +(conf.length?'<div class="rows">'+conf.map(function(x,i){
-      return '<div class="row"><div class="name" style="display:flex;align-items:center;gap:10px">'
-       +(i<3&&x.conferente!=='SEM CONFERENTE'?'<span class="medal '+medals[i]+'" style="width:28px;height:28px;font-size:15px">'+(i+1)+'</span>':'')
-       +esc(x.conferente)+'</div><div class="meta">'+x.carregamentos+' carreg.</div><div class="meta">'+x.lojas+' lojas</div>'
-       +'<div style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill '+(x.liberados?'green':'gray')+'">'+x.liberados+' liberado'+(x.liberados===1?'':'s')+'</span>'
-       +'<span class="pill '+(x.bdv?'bdv':'gray')+'">'+x.bdv+' BDV</span>'
-       +'<span class="pill '+(x.pendentes?'red':'gray')+'">'+x.pendentes+' pendente'+(x.pendentes===1?'':'s')+'</span></div></div>'}).join('')
-    +'</div>':'<div class="empty">Nenhum conferente lançado ainda.</div>')
+    +(conf.length?tabelaConferentesExp(conf,totalConferentesExp(d))
+      :'<div class="empty">Nenhum conferente lançado ainda.</div>')
     +'</section></div>';
   html+=mainCol;
   var statuses=['LIBERADO','EM CONFERÊNCIA','PARA CONFERIR','AGUARDANDO VEÍCULO','BDV']
@@ -1264,28 +1317,20 @@ function renderProdutividade(id){
      +'<div class="tools"><input id="q" type="search" placeholder="Buscar conferente…" value="'+esc(state.q)+'" aria-label="Buscar">'
      +sortChips('sort-prod',[['producao','Carregamentos'],['liberados','Liberados'],['lojas','Lojas']],state.sortProd)+'</div>'
      +'<p class="count">Mostrando '+rows.length+' de '+conf.length+' conferentes · operação de '+esc(d.data)+' · leitura às '+clockSP(dd.at)+'</p>'
-     +(rows.length?'<div class="rows">'+rows.map(function(x,i){
-        var part=totCarr?Math.round(x.carregamentos/totCarr*100):0;
-        return '<div class="row row-prod row-prod-exp"><div>'+(i<3?'<span class="medal '+medals[i]+'" style="width:36px;height:36px;font-size:17px">'+(i+1)+'</span>':'<span class="num" style="color:var(--muted)">'+(i+1)+'</span>')+'</div>'
-         +'<div><div class="name">'+esc(x.conferente)+'</div><div class="partbar"><i style="width:'+part+'%"></i></div></div>'
-         +'<div class="num">'+x.carregamentos+'<small>Carreg.</small></div>'
-         +'<div class="num hide-m">'+x.lojas+'<small>Lojas</small></div>'
-         +'<div class="num hide-m" style="color:#39e58c">'+x.liberados+'<small>Liberados</small></div>'
-         +'<div class="num" style="color:#c084fc">'+x.bdv+'<small>BDV</small></div>'
-         +'<div class="num hide-m" style="color:#ff8a93">'+x.pendentes+'<small>Pendentes</small></div>'
-         +'<div class="num" style="color:var(--yellow)">'+part+'%<small>Participação</small></div></div>'}).join('')
-       /* linha de total: soma das colunas dos conferentes mostrados */
-       +'<div class="row row-prod row-prod-exp row-prod-total"><div></div>'
-       +'<div class="name">TOTAL</div>'
-       +'<div class="num">'+rows.reduce(function(a,x){return a+x.carregamentos},0)+'<small>Carreg.</small></div>'
-       +'<div class="num hide-m">'+rows.reduce(function(a,x){return a+x.lojas},0)+'<small>Lojas</small></div>'
-       +'<div class="num hide-m" style="color:#39e58c">'+rows.reduce(function(a,x){return a+x.liberados},0)+'<small>Liberados</small></div>'
-       +'<div class="num" style="color:#c084fc">'+rows.reduce(function(a,x){return a+x.bdv},0)+'<small>BDV</small></div>'
-       +'<div class="num hide-m" style="color:#ff8a93">'+rows.reduce(function(a,x){return a+x.pendentes},0)+'<small>Pendentes</small></div>'
-       +'<div class="num" style="color:var(--yellow)">'+(totCarr?Math.round(rows.reduce(function(a,x){return a+x.carregamentos},0)/totCarr*100):0)+'%<small>Participação</small></div></div>'
-       +'</div>'
-       :'<div class="empty">Nenhum conferente encontrado.</div>')
-     +(sem?'<div class="meta-line" style="margin-top:12px">Sem conferente: <b>'+sem.carregamentos+' carregamentos</b> · '+sem.lojas+' lojas · <b>'+sem.pendentes+' pendente'+(sem.pendentes===1?'':'s')+'</b> que ninguém pegou.</div>':'')
+     +(function(){
+        /* mesma tabela compacta do painel estático; SEM CONFERENTE entra
+           como linha e o TOTAL é o do dia (com busca, soma os mostrados) */
+        var semRow=(sem&&(!q||norm(sem.conferente).indexOf(q)>-1))?[sem]:[];
+        if(!rows.length&&!semRow.length)return '<div class="empty">Nenhum conferente encontrado.</div>';
+        var shown=rows.concat(semRow);
+        var total=q?{carregamentos:shown.reduce(function(a,x){return a+x.carregamentos},0),
+            lojas:shown.reduce(function(a,x){return a+x.lojas},0),
+            liberados:shown.reduce(function(a,x){return a+x.liberados},0),
+            bdv:shown.reduce(function(a,x){return a+x.bdv},0),
+            pendentes:shown.reduce(function(a,x){return a+x.pendentes},0)}
+          :totalConferentesExp(d);
+        return tabelaConferentesExp(shown,total);
+      })()
      +'</section><footer>Lendo ao vivo da planilha a cada 60s. Operação de '+esc(d.data)+' · última leitura às '+clockSP(dd.at)+'.</footer>';
     app.innerHTML=html;bindTools();return;
   }
