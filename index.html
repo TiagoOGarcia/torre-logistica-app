@@ -126,6 +126,37 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .alert button:hover{border-color:#ffb3b8}
 .notice{border:1px solid var(--line);background:rgba(255,179,0,.07);border-radius:12px;padding:13px 16px;margin-bottom:14px;line-height:1.6;font-size:14px;color:var(--muted)}
 .notice b{color:var(--yellow)}
+/* popups de tempo estourado na Expedição: empilham no canto, sem travar a tela */
+.alert-stack{position:fixed;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:1200;
+ width:min(364px,calc(100vw - 24px));max-height:min(72dvh,640px);overflow-y:auto;overscroll-behavior:contain;
+ display:grid;gap:10px;padding:2px;pointer-events:none;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.4) transparent}
+.alert-stack:empty{display:none}
+.time-alert{pointer-events:auto;position:relative;border:1.5px solid rgba(255,179,0,.75);border-radius:16px;padding:14px 16px 15px;
+ background:linear-gradient(160deg,rgba(122,10,24,.97),rgba(58,4,14,.97) 58%,rgba(36,3,10,.97));
+ box-shadow:0 18px 42px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16);
+ animation:alert-in .32s ease both}
+.time-alert::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:16px 16px 0 0;
+ background:linear-gradient(90deg,var(--red),var(--yellow),var(--red))}
+@keyframes alert-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.time-alert-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.time-alert-tag{font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:.13em;
+ text-transform:uppercase;color:var(--yellow);line-height:1.2}
+.time-alert-kind{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+ color:#ffd9dc;border:1px solid rgba(255,138,147,.55);background:rgba(227,6,19,.28);border-radius:99px;padding:3px 9px;white-space:nowrap}
+.time-alert-close{flex:0 0 auto;width:36px;height:36px;min-height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.32);
+ background:rgba(0,0,0,.30);color:#fff;font-size:19px;font-weight:700;line-height:1;padding:0}
+.time-alert-close:hover{border-color:var(--yellow);color:var(--yellow)}
+.time-alert p{margin:0;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.time-alert p b{color:#fff}
+.time-alert .over{margin-top:9px;font-family:"Barlow Condensed",sans-serif;font-size:25px;font-weight:700;
+ letter-spacing:.03em;color:#ffb3b8;line-height:1.15}
+.time-alert .elapsed{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.time-alert .elapsed b{color:var(--yellow);font-size:15px}
+@media(max-width:860px){
+ .alert-stack{left:12px;right:12px;width:auto;max-height:58dvh;
+  bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .time-alert p{font-size:15px}
+}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .frio{border-radius:10px;padding:8px 12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:13.5px;background:rgba(0,0,0,.22);border:1.5px solid rgba(255,255,255,.20);color:#fff}
 .frio.green{border-color:rgba(57,229,140,.75);color:#6ff2ab;background:rgba(57,229,140,.08)}
@@ -337,6 +368,7 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
   <div id="side-funnel"></div>
 </aside>
 </div>
+<div class="alert-stack" id="alert-stack" aria-live="polite"></div>
 <script>
 var SHEETS = {
   flv:{label:'Recebimento FLV',short:'Recebimento FLV',title:'Status de Recebimento FLV',
@@ -1098,6 +1130,91 @@ function agruparCarregamentos(cars){
       hr_final:finAdj==null?'':fmtClock(finAdj%1440),tempo_min:tempo};
   });
 }
+/* ---------- popup de tempo estourado (Expedição) ----------
+   Conferente pegou o carregamento e ainda não chegou em BDV/LIBERADO:
+   single loja (1 loja na placa) estoura ao passar de 01:00; conjugado
+   (2+ lojas na mesma placa) ao passar de 01:30. O cronômetro começa na
+   HR INICIAL da planilha (a menor das lojas da placa, via
+   agruparCarregamentos); sem HR INICIAL, não cronometra. Só conta
+   carregamento EM CONFERÊNCIA / PARA CONFERIR / AGUARDANDO com
+   conferente lançado. Dispensado no X não volta para o mesmo
+   carregamento nesta sessão enquanto continuar estourado; some
+   sozinho quando o carregamento chega em BDV/LIBERADO. */
+var alertDismissed={};   /* chave do carregamento -> true (só nesta sessão) */
+var alertShownKeys='';
+function alertasTempoExpedicao(){
+  var d=expData();if(!d||!d.cars)return [];
+  var nowM=nowMinSP(),out=[];
+  agruparCarregamentos(d.cars).forEach(function(g){
+    var st=norm(g.status);
+    if(st!=='EM CONFERENCIA'&&st!=='PARA CONFERIR'
+      &&st!=='AGUARDANDO VEICULO'&&st!=='AGUARDANDO')return;
+    if(!g.conferentes)return;          /* ninguém pegou: sem popup */
+    if(g.iniMin==null)return;          /* sem HR INICIAL: não cronometra */
+    var iniClock=((g.iniMin%1440)+1440)%1440;
+    var elapsed=nowM-iniClock;
+    if(elapsed<0)elapsed+=1440;        /* operação vira a meia-noite */
+    if(elapsed>960)return;             /* HR INICIAL no futuro ou operação antiga */
+    var limite=g.conjugado?90:60;
+    if(elapsed<=limite)return;
+    out.push({key:(d.data||g.data)+'|'+(g.placa||g.titulo),
+      conferente:g.conferentes,lojas:g.lojas,placa:g.placa,
+      conjugado:g.conjugado,limite:limite,elapsed:elapsed,
+      hr_inicial:g.hr_inicial});
+  });
+  out.sort(function(a,b){return b.elapsed-a.elapsed});
+  return out;
+}
+function renderAlertasExpedicao(){
+  var stack=document.getElementById('alert-stack');if(!stack)return;
+  if(state.screen!=='expedicao'){
+    if(alertShownKeys){stack.innerHTML='';alertShownKeys=''}
+    return;
+  }
+  var overdue=alertasTempoExpedicao();
+  /* carregamento que saiu do estouro (BDV/LIBERADO) limpa a dispensa:
+     se estourar de novo, o popup volta a subir */
+  var overdueKeys={};
+  overdue.forEach(function(a){overdueKeys[a.key]=1});
+  Object.keys(alertDismissed).forEach(function(k){
+    if(!overdueKeys[k])delete alertDismissed[k]});
+  var visible=overdue.filter(function(a){return !alertDismissed[a.key]});
+  var sig=visible.map(function(a){return a.key}).join('\n');
+  if(sig===alertShownKeys){
+    /* mesmos popups: só atualiza o tempo decorrido, sem remontar
+       (não rouba o foco do botão fechar a cada checagem) */
+    var byKey={};
+    visible.forEach(function(a){byKey[a.key]=a});
+    stack.querySelectorAll('[data-elapsed-key]').forEach(function(el){
+      var a=byKey[el.getAttribute('data-elapsed-key')];
+      if(a)el.textContent=fmtClock(a.elapsed)});
+    return;
+  }
+  alertShownKeys=sig;
+  stack.innerHTML=visible.map(function(a){
+    var carregamento=a.conjugado
+      ?a.lojas.join(' / ')+' - Placa '+(a.placa||'—')
+      :a.lojas[0];
+    return '<article class="time-alert" role="alert" aria-label="Tempo estourado: '
+     +esc(a.conferente)+', '+esc(carregamento)+'">'
+     +'<div class="time-alert-head"><span class="time-alert-tag">🚨 Tempo estourado</span>'
+     +'<span class="time-alert-kind">'+(a.conjugado?'Conjugado':'Single loja')+'</span>'
+     +'<button class="time-alert-close" data-dismiss-alert="'+esc(a.key)+'" '
+     +'aria-label="Dispensar alerta de '+esc(a.conferente)+'">×</button></div>'
+     +'<p>Conferente: <b>&quot;'+esc(a.conferente)+'&quot;</b></p>'
+     +'<p>Carregamento <b>&quot;'+esc(carregamento)+'&quot;</b></p>'
+     +'<p class="over">🚨 Passou '+fmtClock(a.limite)+' hora.</p>'
+     +'<div class="elapsed"><span>Tempo decorrido: <b data-elapsed-key="'+esc(a.key)+'">'
+     +fmtClock(a.elapsed)+'</b></span>'
+     +(a.hr_inicial?'<span>Início (HR INICIAL): <b>'+esc(a.hr_inicial)+'</b></span>':'')
+     +'</div></article>';
+  }).join('');
+  stack.querySelectorAll('[data-dismiss-alert]').forEach(function(b){
+    b.addEventListener('click',function(){
+      alertDismissed[b.getAttribute('data-dismiss-alert')]=true;
+      renderAlertasExpedicao();
+    })});
+}
 /* Tabela compacta POR CONFERENTE, igual ao painel estático do WhatsApp:
    CONFERENTE | CARREG. | LOJAS | LIBERADOS | BDV | PENDENTES, medalhas
    1/2/3 ao lado do nome, linha SEM CONFERENTE (se houver) e TOTAL no fim.
@@ -1400,6 +1517,7 @@ function render(){
   else if(state.view==='produtividade')renderProdutividade(state.screen);
   else if(state.screen==='expedicao')renderExpedicao();
   else renderRecebimento(state.screen);
+  renderAlertasExpedicao();
 }
 render();
 fetchSheet('flv');
@@ -1408,6 +1526,13 @@ fetchSheet('expedicao');
 setInterval(function(){
   if(document.hidden)return;
   fetchSheet(state.screen);
+},60000);
+/* popup de tempo estourado: além de cada atualização dos dados
+   (render chama renderAlertasExpedicao), confere a cada minuto
+   para o alerta subir na hora em que o limite é cruzado */
+setInterval(function(){
+  if(document.hidden)return;
+  renderAlertasExpedicao();
 },60000);
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden)fetchSheet(state.screen);
