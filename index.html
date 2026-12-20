@@ -895,24 +895,24 @@ function mapExpedicao(rows,targetKey){
   });
   var allLib=day.length>0&&day.every(function(x){return x.status_norm==='LIBERADO'});
   /* Tempo Total da Operação (Tiago, 2026-12-20): das 14:00 do dia da
-     operação até finalizar a planilha, mesmo virando para o dia
-     seguinte (14:00 → 03:00 = 13h). Finalizada p/ o relógio = tudo
-     LIBERADO **e** HR FINAL lançada em todas as lojas. Se a última
-     HR FINAL lançada for antes da virada (ex.: 23:49) mas ainda houver
-     LIBERADO sem HR FINAL, o relógio NÃO para nela: enquanto não
-     finalizar, conta até agora, atravessando a meia-noite (o dia
-     monitorado continua sendo o da operação, então start é o 14:00
-     dele e "agora" já cai no dia seguinte). Ao finalizar tudo, para
-     na última HR FINAL — se ela for de madrugada (menor que 14:00),
-     conta como dia seguinte (ver ultimaFinal abaixo). */
-  var semHrFinal=day.some(function(x){
-    return x.status_norm==='LIBERADO'&&x.hr_final==null});
-  var finalizada=allLib&&!semHrFinal;
+     operação até o último carregamento ficar LIBERADO, mesmo sem
+     HR FINAL lançada e mesmo virando para o dia seguinte
+     (14:00 → 03:02 = 13h02). Enquanto não liberar tudo, conta até
+     agora, atravessando a meia-noite (o dia monitorado continua
+     sendo o da operação, então start é o 14:00 dele e "agora" já
+     cai no dia seguinte). Com tudo LIBERADO, aqui o relógio para na
+     última HR FINAL lançada — é o caso de abrir a página já com tudo
+     liberado (e o do histórico). Se a virada para tudo LIBERADO for
+     observada com a página aberta, congelarTempoTotalExpedicao()
+     sobrescreve total_min/total_desc com o momento da leitura em
+     que o último virou LIBERADO e congela ali, mesmo que HR FINAL
+     seja lançada depois. */
+  var finalizada=allLib;
   var start=Date.UTC(my,mm2-1,md,14,0);
   var nowPseudo=Date.UTC(anoAtual,+nowP.month-1,+nowP.day,+nowP.hour,+nowP.minute);
   var end=nowPseudo;
   if(finalizada||targetKey){
-    /* finalizada ou histórico: o relógio para na última HR FINAL
+    /* tudo liberado ou histórico: o relógio para na última HR FINAL
        lançada, nunca no "agora" */
     var finsDay=day.map(function(x){return x.hr_final}).filter(function(v){return v!=null});
     if(finsDay.length){
@@ -922,7 +922,7 @@ function mapExpedicao(rows,targetKey){
       var ultimaFinal=Math.max.apply(null,finsDay.map(function(v){
         return v<840?v+1440:v}));
       end=Date.UTC(my,mm2-1,md,0,0)+ultimaFinal*60000;
-    }else if(targetKey)end=start; /* sem hora final: total fica "—" abaixo */
+    }else end=start; /* sem hora final: total fica "—" abaixo */
   }
   var totalMin=day.length&&end>start?Math.round((end-start)/60000):null;
   return {
@@ -941,9 +941,9 @@ function mapExpedicao(rows,targetKey){
       bdv_feitos:0,bdv_em_andamento:countsCarr['BDV']||0,
       total_min:totalMin,
       total_desc:!day.length?'sem programação':(totalMin==null
-        ?(targetKey?'sem hora final lançada':'começa às 14:00')
-        :(finalizada?'14:00 → último liberado':(targetKey?'14:00 → última hora final'
-          :(allLib&&semHrFinal?'14:00 → agora · falta HR FINAL':'14:00 → agora'))))},
+        ?((targetKey||finalizada)?'sem hora final lançada':'começa às 14:00')
+        :(targetKey?'14:00 → última hora final':(finalizada?'14:00 → último liberado'
+          :'14:00 → agora')))},
     cars:day.map(function(x){return {data:x.data,loja:x.loja,placa:x.placa,
       conferente:x.conferente,status_raw:disp(x.status_norm),
       hr_inicial:x.hr_inicial==null?'':fmtClock(x.hr_inicial),
@@ -1135,6 +1135,50 @@ function cronometrarBdv(exp,agora){
   exp.funil.bdv_media_min=bdvSessao.duracoes.length
     ?Math.round(total/bdvSessao.duracoes.length):null;
 }
+/* ---------- tempo total da Expedição congelado no último LIBERADO ----------
+   Tiago, 2026-12-20: "pare quando eles colocarem Liberados no último".
+   A planilha nem sempre tem HR FINAL nos últimos, então o fim da
+   operação é o momento em que a leitura ao vivo vê tudo LIBERADO
+   pela primeira vez — congela ali (14:00 → 03:02 = 13h02) e não anda
+   mais, mesmo que HR FINAL seja lançada depois. A primeira leitura
+   com lojas da operação só semeia a base (mesmo padrão do BDV): se
+   ao abrir a página já estiver tudo LIBERADO, não congela no "agora"
+   — fica o valor de mapExpedicao(), parado na última HR FINAL
+   lançada. Se depois do congelamento algum carregamento sair de
+   LIBERADO (correção ou carregamento novo), descongela e volta a
+   contar até agora; a próxima virada para tudo LIBERADO congela de
+   novo. Virada da operação (a data monitorada muda) zera a sessão. */
+var totalExpSessao={data:null,base:true,congeladoMin:null,congeladoDesc:''};
+function congelarTempoTotalExpedicao(exp,agora){
+  if(!exp||!exp.funil)return;
+  if(totalExpSessao.data!==exp.data)
+    totalExpSessao={data:exp.data,base:true,congeladoMin:null,congeladoDesc:''};
+  /* sem programação ainda: segue semeando a base, para a primeira
+     leitura com lojas já tudo LIBERADO cair na última HR FINAL */
+  if(!exp.total_lojas)return;
+  if(exp.all_liberado){
+    if(!totalExpSessao.base&&totalExpSessao.congeladoMin==null){
+      var dp=exp.data.split('/'),p=spParts(agora);
+      var start=Date.UTC(+dp[2],+dp[1]-1,+dp[0],14,0);
+      var end=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);
+      var min=Math.round((end-start)/60000);
+      if(min>0){
+        totalExpSessao.congeladoMin=min;
+        totalExpSessao.congeladoDesc='14:00 → '+p.hour+':'+p.minute+' · último liberado';
+      }
+    }
+    if(totalExpSessao.congeladoMin!=null){
+      exp.funil.total_min=totalExpSessao.congeladoMin;
+      exp.funil.total_desc=totalExpSessao.congeladoDesc;
+    }
+  }else{
+    /* ainda não liberou tudo (ou reabriu depois de congelar):
+       relógio correndo até agora, como mapExpedicao() calculou */
+    totalExpSessao.congeladoMin=null;
+    totalExpSessao.congeladoDesc='';
+  }
+  totalExpSessao.base=false;
+}
 function fetchSheet(id){
   if(loading[id])return Promise.resolve();
   loading[id]=true;renderNav();
@@ -1143,6 +1187,7 @@ function fetchSheet(id){
     if(id==='expedicao'){
       var d=mapExpedicao(rows),at=new Date();
       cronometrarBdv(d,at);   /* tempo do BDV pelas leituras da sessão */
+      congelarTempoTotalExpedicao(d,at); /* tempo total para no último LIBERADO */
       live[id]={cars:d.cars,exp:d,at:at,dateStr:d.data,rows:rows};
     }else{
       var cars=(id==='flv'?mapFLV(rows):mapPereciveis(rows));
