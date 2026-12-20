@@ -136,6 +136,25 @@ nav button.sub.active::before{background:var(--yellow);box-shadow:0 0 8px rgba(2
 .cal-live.off small{color:#6b2a08}
 .cal-hint{margin:9px 2px 0;font-size:11.5px;line-height:1.5;color:var(--faint)}
 .cal-hint b{color:var(--muted)}
+/* quantas pessoas estão acompanhando pelo link agora: bloco logo
+   embaixo do calendário de histórico, na lateral esquerda preta.
+   Fica FORA do #calendar para a remontagem do calendário (a cada
+   atualização) não apagar o contador */
+.presence{flex:0 0 auto;position:relative;overflow:hidden;background:var(--panel);
+ border:1px solid var(--hair);border-radius:14px;padding:12px 14px 13px;box-shadow:var(--shadow)}
+.presence::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.5px;
+ background:linear-gradient(90deg,var(--yellow),#ff8a00,var(--red))}
+.presence-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.presence-label{display:flex;align-items:center;gap:8px;font-family:"Barlow Condensed",sans-serif;
+ font-size:18px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;line-height:1.15}
+.presence-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#39e58c;
+ box-shadow:0 0 9px rgba(57,229,140,.85);animation:presence-pulse 1.8s ease-in-out infinite}
+.presence-dot.off{background:#ff5964;box-shadow:0 0 9px rgba(255,89,100,.8);animation:none}
+@keyframes presence-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.presence-num{font-family:"Barlow Condensed",sans-serif;font-size:42px;font-weight:700;line-height:.95;
+ color:var(--yellow);font-variant-numeric:tabular-nums}
+.presence-sub{margin:5px 0 0;font-size:11.5px;line-height:1.5;color:var(--faint)}
+.presence-sub b{color:var(--muted)}
 .eyebrow.hist{color:#ffd166}
 .eyebrow.hist::before{background:var(--yellow);box-shadow:0 0 8px rgba(255,179,0,.85)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39e58c;box-shadow:0 0 8px rgba(57,229,140,.8);margin-right:7px;vertical-align:1px}
@@ -449,7 +468,9 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
   position:sticky;top:var(--marquee-h);z-index:900;background:#000;
   padding:10px 14px 12px;border-bottom:1px solid var(--line);
   box-shadow:0 10px 24px rgba(0,0,0,.45)}
- #calendar{background:#000;padding:2px 14px 16px;border-bottom:1px solid var(--line)}
+ #calendar{background:#000;padding:2px 14px 16px}
+ #presence{background:#000;padding:0 14px 16px;border-bottom:1px solid var(--line)}
+ .presence{max-width:420px;margin:0 auto}
  .nav-group{gap:6px;min-width:0}
  /* subtemas sempre visíveis, sem ativar o tópico antes */
  nav button.sub{margin-left:0;padding:7px 4px;font-size:11px;text-align:center;min-height:44px;line-height:1.25;background:rgba(255,255,255,.04);border-color:var(--hair);overflow-wrap:anywhere}
@@ -538,6 +559,13 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
   <div class="brand">Novo Atacarejo<strong>Torre de Controle <span>998</span></strong></div>
   <nav id="nav" aria-label="Telas do dash"></nav>
   <div id="calendar"></div>
+  <div id="presence"><div class="presence" aria-live="polite">
+    <div class="presence-top">
+      <span class="presence-label"><span class="presence-dot off" id="presence-dot"></span>Acompanhando agora</span>
+      <span class="presence-num" id="presence-num">…</span>
+    </div>
+    <p class="presence-sub" id="presence-sub">Contando quem está no link…</p>
+  </div></div>
 </aside>
 <main id="app" tabindex="-1"></main>
 <aside class="right" aria-label="Tempo da operação">
@@ -2211,7 +2239,124 @@ function render(){
   else renderRecebimento(state.screen);
   renderPopups();
 }
+/* ---------- quantas pessoas estão acompanhando pelo link ----------
+   Site estático, sem servidor próprio: a presença usa o broker MQTT
+   público da HiveMQ (gratuito, sem cadastro) via WebSocket seguro.
+   Cada aparelho com a página aberta publica, num tópico só da Torre,
+   um sinal de vida a cada 20s com um id aleatório e o horário — nenhum
+   nome, nenhum dado da operação. Quem está no link assina o tópico e
+   conta os sinais dos últimos 90s; ao fechar a página o sinal é
+   apagado (mensagem vazia retida + last will do MQTT). O mesmo tópico
+   vale nos dois links (Muse e GitHub Pages), então a conta soma todo
+   mundo. Conta aparelhos/abas com a página aberta, não pessoas
+   identificadas. Broker público é serviço de teste, sem garantia: se
+   ele cair, o bloco mostra "—" e tenta reconectar sozinho, sem travar
+   o resto do dash. */
+var PRESENCE_TOPIC='novo-atacarejo/torre998/presenca/v1-9f27c41a';
+var PRESENCE_TTL=90000;        /* sinal vale por 90s (aba em 2º plano atrasa o timer) */
+var presenceId=(function(){
+  try{var a=new Uint8Array(8);crypto.getRandomValues(a);
+    return Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}
+  catch(e){return Math.random().toString(16).slice(2,18)}
+})();
+var presenceSeen={};           /* id -> horário do último sinal */
+var presenceState='connecting';/* connecting | online | offline */
+var presenceClient=null,presenceLibLoading=false,presenceShown='';
+function renderPresence(){
+  var num=document.getElementById('presence-num'),
+      sub=document.getElementById('presence-sub'),
+      dot=document.getElementById('presence-dot');
+  if(!num||!sub||!dot)return;
+  var agora=Date.now(),n=0;
+  Object.keys(presenceSeen).forEach(function(id){
+    if(agora-presenceSeen[id]<=PRESENCE_TTL)n++;else delete presenceSeen[id];
+  });
+  var txt,subHtml,off;
+  if(presenceState==='online'){
+    if(n<1)n=1;                /* eu mesmo, com a página aberta */
+    txt=String(n);off=false;
+    subHtml='<b>'+(n===1?'1 pessoa pelo link':n+' pessoas pelo link')+'</b> · conta aparelhos com a página aberta';
+  }else if(presenceState==='offline'){
+    txt='—';off=true;
+    subHtml='Não consegui contar agora · tentando de novo sozinho';
+  }else{
+    txt='…';off=true;
+    subHtml='Contando quem está no link…';
+  }
+  var sig=txt+'|'+subHtml+'|'+off;
+  if(sig===presenceShown)return;
+  presenceShown=sig;
+  num.textContent=txt;sub.innerHTML=subHtml;
+  dot.className='presence-dot'+(off?' off':'');
+}
+function presenceHeartbeat(){
+  if(!presenceClient||!presenceClient.connected)return;
+  presenceSeen[presenceId]=Date.now();
+  presenceClient.publish(PRESENCE_TOPIC+'/'+presenceId,
+    JSON.stringify({t:Date.now()}),{qos:0,retain:true});
+  renderPresence();
+}
+function initPresence(){
+  if(presenceClient||presenceLibLoading)return;
+  if(!window.mqtt){
+    /* biblioteca MQTT (clássica) via CDN; se ela não vier, o bloco
+       mostra "—" e tenta de novo em 30s, sem afetar o dash */
+    presenceLibLoading=true;
+    var sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js';
+    sc.onload=function(){presenceLibLoading=false;initPresence()};
+    sc.onerror=function(){
+      presenceLibLoading=false;presenceState='offline';renderPresence();
+      setTimeout(initPresence,30000);
+    };
+    document.head.appendChild(sc);
+    return;
+  }
+  try{
+    presenceClient=window.mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{
+      clientId:'torre998-'+presenceId,
+      clean:true,connectTimeout:10000,reconnectPeriod:5000,keepalive:30,forceNativeWebSocket:true,
+      will:{topic:PRESENCE_TOPIC+'/'+presenceId,payload:'',qos:0,retain:true}
+    });
+  }catch(e){presenceState='offline';renderPresence();return}
+  presenceClient.on('connect',function(){
+    presenceState='online';
+    presenceClient.subscribe(PRESENCE_TOPIC+'/+',{qos:0});
+    presenceHeartbeat();
+  });
+  presenceClient.on('message',function(topic,payload){
+    var id=String(topic).split('/').pop();
+    if(!/^[a-z0-9-]{6,40}$/i.test(id))return;
+    var txt=payload?payload.toString():'';
+    if(!txt){delete presenceSeen[id];renderPresence();return}
+    var t=0;try{t=+JSON.parse(txt).t||0}catch(e){}
+    var agora=Date.now();
+    /* sinal retido de quem já saiu vem com horário velho: fora da conta */
+    if(t&&agora-t<=PRESENCE_TTL)presenceSeen[id]=Math.min(t,agora);
+    renderPresence();
+  });
+  presenceClient.on('close',function(){
+    if(presenceState==='online'){presenceState='offline';renderPresence()}
+  });
+  presenceClient.on('error',function(){
+    if(!presenceClient.connected&&presenceState!=='offline'){
+      presenceState='offline';renderPresence();
+    }
+  });
+  setInterval(presenceHeartbeat,20000);
+  setInterval(renderPresence,5000);   /* tira da conta quem parou de sinalizar */
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden)presenceHeartbeat();
+  });
+  window.addEventListener('pagehide',function(){
+    /* sai da conta na hora ao fechar; o last will cobre queda sem aviso */
+    if(presenceClient&&presenceClient.connected){
+      presenceClient.publish(PRESENCE_TOPIC+'/'+presenceId,'',{qos:0,retain:true});
+    }
+  });
+}
 render();
+initPresence();     /* contador de quem está acompanhando pelo link */
 fetchHistIndex();   /* pontos verdes dos dias com cópia guardada */
 fetchSheet('flv');
 fetchSheet('pereciveis');
