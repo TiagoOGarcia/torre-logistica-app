@@ -59,8 +59,8 @@ aside.left{border-right:1px solid var(--line);background:#000;background-color:#
  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 /* barra direita travada: altura da tela, SEM rolagem própria —
    o funil inteiro (cubos + textos) escala pela altura e cabe 100% */
-aside.right{border-left:1px solid var(--line);overflow:hidden;padding:14px 10px 12px;min-height:0}
-@media(max-width:1240px){aside{padding:18px 14px}aside.right{padding:12px 9px}
+aside.right{border-left:1px solid var(--line);overflow:hidden;padding:10px 8px;min-height:0}
+@media(max-width:1240px){aside{padding:18px 14px}aside.right{padding:10px 8px}
  nav button{font-size:14px;padding:9px 11px}
  .cal-label{font-size:20px}.cal-month{font-size:17px}.cal-day{min-height:31px;font-size:13px}
  .conf-table th{font-size:14px}}
@@ -263,33 +263,38 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .hour .col{width:100%;max-width:40px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#ffd166,var(--yellow) 55%,#b36a00);box-shadow:0 0 10px rgba(255,179,0,.28);min-height:3px}
 .hour .hv{font-weight:800;font-size:12.5px;margin-bottom:4px;font-variant-numeric:tabular-nums}
 .hour .hl{font-size:10.5px;color:var(--faint);margin-top:6px;font-weight:700;font-variant-numeric:tabular-nums}
-#side-funnel{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
-.side-funnel{flex:1;display:flex;flex-direction:column;min-height:0;padding:12px 10px 10px;overflow:hidden}
-.funnel-foot{flex:0 0 auto;font-size:clamp(9px,1.35dvh,11px);line-height:1.35;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 10px}
+#side-funnel{display:flex;flex-direction:column;flex:1;min-height:0;gap:6px}
+.side-funnel{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 8px 8px;overflow:hidden}
+.funnel-foot{flex:0 0 auto;font-size:clamp(7.5px,1.15dvh,10.5px);line-height:1.3;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px 9px}
 .funnel-foot b{color:var(--yellow)}
-.side-funnel h2{margin:0;padding:0 0 clamp(5px,1dvh,9px);border-bottom:0;font-size:clamp(18px,3.4dvh,28px);line-height:1.04;text-align:center;color:var(--yellow)}
+.side-funnel h2{margin:0;padding:0 0 clamp(4px,.7dvh,8px);border-bottom:0;font-size:clamp(13px,2.45dvh,24px);line-height:1.05;text-align:center;color:var(--yellow)}
 .side-funnel h2 span{color:var(--yellow)}
 .side-funnel h2::before{display:none}
-.side-funnel h2::after{content:"";position:absolute;left:50%;bottom:0;width:64px;height:4px;border-radius:2px;transform:translateX(-50%);background:linear-gradient(90deg,var(--red),var(--yellow));box-shadow:0 0 10px rgba(255,179,0,.45)}
-.side-funnel .fsub{color:var(--muted);font-size:clamp(9px,1.5dvh,11.5px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:clamp(4px,.8dvh,8px) 0 clamp(2px,.5dvh,6px);line-height:1.35;text-align:center}
+.side-funnel h2::after{content:"";position:absolute;left:50%;bottom:0;width:56px;height:3.5px;border-radius:2px;transform:translateX(-50%);background:linear-gradient(90deg,var(--red),var(--yellow));box-shadow:0 0 10px rgba(255,179,0,.45)}
+.side-funnel .fsub{color:var(--muted);font-size:clamp(8px,1.25dvh,11px);font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:clamp(3px,.55dvh,6px) 0 clamp(1px,.3dvh,4px);line-height:1.25;text-align:center}
 .funnel-wrap{position:relative;flex:1;min-height:0;display:flex}
 /* fio dourado vertical na borda direita, igual ao painel do WhatsApp */
 .funnel-wrap::after{content:"";position:absolute;right:1px;top:2px;bottom:2px;width:2px;border-radius:2px;
  background:linear-gradient(180deg,transparent,rgba(255,179,0,.55) 12%,rgba(255,179,0,.55) 88%,transparent);pointer-events:none}
 /* sem rolagem: as etapas dividem a altura disponível da tela */
-.funnel{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(1px,.5dvh,6px);padding:5px 10px 3px 5px;overflow:hidden}
+.funnel{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(0px,.35dvh,4px);padding:4px 8px 2px 4px;overflow:hidden}
 /* cubos 3D em espiral, iguais ao painel estático do WhatsApp:
    face superior clara bem visível, frontal afunilando em degradê
    claro→escuro, laterais escuras, sombra e glow; inclinados
    alternando, sem seta. Número grande + rótulo dentro do bloco;
-   etapa, descrição e % fora, embaixo. Tudo escala pela altura
-   da tela (dvh/clamp) para caber inteiro, travado, sem rolar */
+   etapa, descrição e % fora, embaixo. Título, textos e cubos
+   escalam juntos pela altura da tela (dvh/clamp, pisos baixos)
+   e cada cubo tem altura mínima para número + rótulo inteiros:
+   as 5 etapas cabem inteiras na altura toda, travadas, sem
+   rolar e sem cubo amassado/cortado */
 .funit{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.fcube{--top-h:clamp(10px,2dvh,19px);position:relative;flex:1 1 auto;min-height:0;
- max-height:clamp(58px,11.5dvh,108px);width:var(--w,100%);max-width:340px;margin-inline:auto;
+.fcube{--top-h:clamp(6px,1.55dvh,16px);--fv:clamp(14px,3.7dvh,38px);--fl:clamp(6.5px,1.2dvh,11px);
+ position:relative;flex:1 1 auto;
+ min-height:calc(var(--top-h) + var(--fv)*1.02 + var(--fl)*1.25 + 8px);
+ max-height:clamp(52px,12.5dvh,120px);width:var(--w,100%);max-width:340px;margin-inline:auto;
  padding-top:var(--top-h);display:flex;flex-direction:column;
  filter:drop-shadow(0 14px 14px rgba(0,0,0,.52)) drop-shadow(0 0 12px var(--glow,rgba(255,179,0,.32)))}
-.funnel.s4 .fcube{max-height:clamp(64px,13dvh,122px)}
+.funnel.s4 .fcube{--fv:clamp(16px,4.3dvh,42px);max-height:clamp(58px,14.5dvh,135px)}
 .funit:nth-child(odd) .fcube{transform:rotate(-2.1deg) translateX(-4px)}
 .funit:nth-child(even) .fcube{transform:rotate(2.1deg) translateX(4px)}
 .fc-top{position:absolute;left:0;right:0;top:0;height:calc(var(--top-h) + 1px);clip-path:polygon(0 100%,6% 0,94% 0,100% 100%);
@@ -300,22 +305,28 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 30%),
  linear-gradient(0deg,rgba(0,0,0,.30),rgba(0,0,0,0) 34%),
  linear-gradient(112deg,var(--c1) 0%,var(--c2) 52%,var(--c3) 100%);
- padding:2px 15px 4px;text-align:center;color:var(--cink,#fff)}
+ padding:1px 13px 3px;text-align:center;color:var(--cink,#fff)}
 .fc-side{position:absolute;top:var(--top-h);bottom:0;width:100%;pointer-events:none}
 .fc-side.left{left:0;clip-path:polygon(0 0,10% 100%,15.5% 100%,3.5% 0);
  background:linear-gradient(90deg,rgba(0,0,0,.50),rgba(0,0,0,.06))}
 .fc-side.right{right:0;clip-path:polygon(100% 0,90% 100%,84.5% 100%,96.5% 0);
  background:linear-gradient(270deg,rgba(0,0,0,.55),rgba(0,0,0,.06))}
-.fcube .fv{font-family:Archivo,sans-serif;font-size:clamp(19px,4.4dvh,44px);font-weight:900;line-height:1.02;letter-spacing:-.01em;
+.fcube .fv{font-family:Archivo,sans-serif;font-size:var(--fv);font-weight:900;line-height:1.02;letter-spacing:-.01em;
  font-variant-numeric:tabular-nums;overflow-wrap:break-word;max-width:100%;color:var(--cval,var(--cink,#fff));
  text-shadow:0 1px 3px rgba(0,0,0,.30)}
-.funnel.s4 .fcube .fv{font-size:clamp(21px,5dvh,48px)}
-.fcube .fl{font-size:clamp(8.5px,1.5dvh,12.5px);font-weight:900;letter-spacing:.09em;text-transform:uppercase;line-height:1.25;margin-top:1px}
-.fmeta{flex:0 0 auto;position:relative;text-align:center;padding:clamp(3px,.7dvh,7px) 36px 0}
-.fmeta .fs{display:block;font-size:clamp(10.5px,1.95dvh,15px);font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#fff;line-height:1.15}
-.fmeta .fd{display:block;font-size:clamp(8.5px,1.45dvh,11.5px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.25;margin-top:1px;overflow-wrap:anywhere}
-.fmeta .fpct{position:absolute;right:2px;top:clamp(4px,.8dvh,8px);font-size:clamp(10.5px,1.9dvh,14.5px);font-weight:900;color:var(--yellow);font-variant-numeric:tabular-nums}
+.fcube .fl{font-size:var(--fl);font-weight:900;letter-spacing:.08em;text-transform:uppercase;line-height:1.25;margin-top:1px;max-width:100%}
+.fmeta{flex:0 0 auto;position:relative;text-align:center;padding:clamp(2px,.45dvh,5px) 4px 0}
+.fmeta .fs{display:block;font-size:clamp(8.5px,1.55dvh,13.5px);font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#fff;line-height:1.15}
+.fmeta .fd{display:block;font-size:clamp(7px,1.2dvh,10px);font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);line-height:1.2;margin-top:1px;overflow-wrap:anywhere}
+.fmeta .fpct{position:absolute;right:1px;top:clamp(2px,.5dvh,6px);font-size:clamp(8.5px,1.55dvh,13.5px);font-weight:900;color:var(--yellow);font-variant-numeric:tabular-nums}
 .funnel-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center;line-height:1.5;padding:16px 6px;min-height:130px;font-size:14px}
+/* janela estreita (barra mais fina): respiro menor para os textos
+   quebrarem menos e os cubos manterem a altura mínima inteira */
+@media(min-width:861px) and (max-width:1020px){
+ .side-funnel{padding:8px 6px 6px}
+ .side-funnel h2{font-size:clamp(12px,2.3dvh,20px)}
+ .funnel{padding:3px 6px 1px 3px}
+}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .tools input{flex:1 1 min(240px,100%);min-height:42px;border-radius:10px;border:1px solid var(--hair);background:rgba(0,0,0,.30);color:#fff;padding:0 14px;outline:none;min-width:0;font-size:14px}
 .tools input::placeholder{color:var(--faint)}
@@ -452,11 +463,11 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .funnel-wrap::after{display:none}
  .funnel{height:auto;overflow:visible;gap:10px;padding:6px 8px 2px}
  .funit{flex:none}
- .fcube,.funnel.s4 .fcube{flex:none;max-height:none}
+ .fcube,.funnel.s4 .fcube{--top-h:17px;flex:none;min-height:0;max-height:none}
  .fc-front{padding:12px 16px 14px}
  .fcube .fv,.funnel.s4 .fcube .fv{font-size:38px}
  .fcube .fl{font-size:12px}
- .fmeta{padding-top:7px}
+ .fmeta{padding:7px 36px 0}
  .fmeta .fs{font-size:15px}.fmeta .fd{font-size:11.5px}.fmeta .fpct{font-size:14.5px;top:8px}
  .funnel-empty{padding:16px 6px}
  main{padding:20px 14px 40px}
@@ -481,7 +492,7 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
 /* telas baixas: menu compacto (e o menu continua rolável se não couber) */
 @media(min-width:861px) and (max-height:780px){
  aside{padding:14px 16px;gap:10px}
- aside.right{padding:12px 9px}
+ aside.right{padding:10px 8px}
  .brand{padding-bottom:9px}
  nav{gap:6px}
  .nav-group{gap:3px}
