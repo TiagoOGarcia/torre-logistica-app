@@ -40,14 +40,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline
 /* entra pela direita, rola até sumir no canto esquerdo e reaparece na direita */
 @keyframes marquee-loop{from{transform:translate(50vw,-50%)}to{transform:translate(calc(-50vw - 100%),-50%)}}
 @media(max-width:860px){.marquee-text{animation-duration:9.5s}}
-.layout{display:grid;grid-template-columns:248px minmax(0,1fr) 200px;width:100%;max-width:1560px;margin-inline:auto;background:
- radial-gradient(820px 420px at 88% -12%,rgba(227,6,19,.28),transparent 62%),
- radial-gradient(640px 460px at -12% 24%,rgba(255,179,0,.10),transparent 58%),
- linear-gradient(155deg,#3d0611 0%,#26050e 52%,#180309 100%);min-height:calc(100vh - var(--marquee-h));min-height:calc(100dvh - var(--marquee-h))}
-aside{position:sticky;top:var(--marquee-h);height:calc(100vh - var(--marquee-h));height:calc(100dvh - var(--marquee-h));padding:16px 14px;background:rgba(22,3,8,.68);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.35) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* teste (Tiago, 2026-12-19): todo o fundo preto puro #000 — geral,
+   centro e atrás dos blocos; só o letreiro/barra dinâmica superior
+   mantém o visual. Blocos de vidro, textos, laterais e cubos iguais */
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr) 200px;width:100%;max-width:1560px;margin-inline:auto;background:#000;background-color:#000;background-image:none;min-height:calc(100vh - var(--marquee-h));min-height:calc(100dvh - var(--marquee-h))}
+aside{position:sticky;top:var(--marquee-h);height:calc(100vh - var(--marquee-h));height:calc(100dvh - var(--marquee-h));padding:16px 14px;background:#000;display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.35) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 /* menu esquerdo: preto puro #000 na coluna inteira, altura toda da tela
-   (inclusive a área vazia abaixo dos itens), opaco por cima do degradê
-   vinho do body — sem degradê, sem translucidez, sem blur.
+   (inclusive a área vazia abaixo dos itens) — sem degradê, sem
+   translucidez, sem blur.
    Travado igual à barra direita (tempo da operação): sticky abaixo do
    letreiro, altura da tela e rolagem própria interna quando o menu +
    calendário passam da altura — visível o tempo todo ao rolar a página */
@@ -138,7 +138,7 @@ nav button.sub.active::before{background:var(--yellow);box-shadow:0 0 8px rgba(2
 .eyebrow.hist::before{background:var(--yellow);box-shadow:0 0 8px rgba(255,179,0,.85)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39e58c;box-shadow:0 0 8px rgba(57,229,140,.8);margin-right:7px;vertical-align:1px}
 .dot.off{background:#ff5964;box-shadow:0 0 8px rgba(255,89,100,.8)}
-main{padding:clamp(14px,1.6vw,22px) clamp(12px,1.8vw,26px) 40px;min-width:0;font-size:14px}
+main{padding:clamp(14px,1.6vw,22px) clamp(12px,1.8vw,26px) 40px;min-width:0;font-size:14px;background:#000;background-color:#000;background-image:none}
 .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--hair)}
 .topbar>div:first-child{flex:1 1 min(380px,100%);min-width:0}
 .topbar .refresh{flex:0 0 auto;margin-left:auto}
