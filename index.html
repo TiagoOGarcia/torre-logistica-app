@@ -17,9 +17,11 @@ img,svg{max-width:100%}
  --line:rgba(255,179,0,.18);--hair:rgba(255,255,255,.09);
  --panel:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.032));
  --shadow:0 12px 32px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.07)}
-html{background:var(--wine);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* fora do dash (faixas laterais além da largura máxima e overscroll):
+   preto puro #000, para não parecer erro ao lado do menu preto */
+html{background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font-family:Archivo,system-ui,-apple-system,sans-serif;color:var(--ink);font-size:15px;line-height:1.5;
- -webkit-font-smoothing:antialiased;background:var(--wine);min-height:100vh;min-height:100dvh;
+ -webkit-font-smoothing:antialiased;background:#000;min-height:100vh;min-height:100dvh;
  padding-top:var(--marquee-h);
  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button,input{font:inherit}
@@ -40,10 +42,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline
 /* entra pela direita, rola até sumir no canto esquerdo e reaparece na direita */
 @keyframes marquee-loop{from{transform:translate(50vw,-50%)}to{transform:translate(calc(-50vw - 100%),-50%)}}
 @media(max-width:860px){.marquee-text{animation-duration:9.5s}}
-/* fundo vinho bem escuro, quase preto (Tiago, 2026-12-19): amarra o
-   centro e atrás dos blocos de vidro sem o contraste do preto puro;
-   laterais (menu e tempo da operação) seguem pretas #000 */
-.layout{display:grid;grid-template-columns:248px minmax(0,1fr) 200px;width:100%;max-width:1560px;margin-inline:auto;background:radial-gradient(120% 55% at 50% 0%,rgba(122,10,24,.30),rgba(122,10,24,0) 62%),linear-gradient(180deg,#1D060E 0%,#17050B 42%,#12040A 100%);background-color:var(--wine);min-height:calc(100vh - var(--marquee-h));min-height:calc(100dvh - var(--marquee-h))}
+/* laterais pretas #000 (menu, tempo da operação e faixas fora do
+   dash); o vinho bem escuro, quase preto, fica só no centro (main),
+   atrás dos blocos de vidro — Tiago, 2026-12-19 */
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr) 200px;width:100%;max-width:1560px;margin-inline:auto;background:#000;min-height:calc(100vh - var(--marquee-h));min-height:calc(100dvh - var(--marquee-h))}
 aside{position:sticky;top:var(--marquee-h);height:calc(100vh - var(--marquee-h));height:calc(100dvh - var(--marquee-h));padding:16px 14px;background:#000;display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.35) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 /* menu esquerdo: preto puro #000 na coluna inteira, altura toda da tela
    (inclusive a área vazia abaixo dos itens) — sem degradê, sem
@@ -138,7 +140,8 @@ nav button.sub.active::before{background:var(--yellow);box-shadow:0 0 8px rgba(2
 .eyebrow.hist::before{background:var(--yellow);box-shadow:0 0 8px rgba(255,179,0,.85)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39e58c;box-shadow:0 0 8px rgba(57,229,140,.8);margin-right:7px;vertical-align:1px}
 .dot.off{background:#ff5964;box-shadow:0 0 8px rgba(255,89,100,.8)}
-main{padding:clamp(14px,1.6vw,22px) clamp(12px,1.8vw,26px) 40px;min-width:0;font-size:14px;background:transparent;background-color:transparent;background-image:none}
+/* centro vinho bem escuro, quase preto, só atrás dos blocos */
+main{padding:clamp(14px,1.6vw,22px) clamp(12px,1.8vw,26px) 40px;min-width:0;font-size:14px;background:radial-gradient(120% 55% at 50% 0%,rgba(122,10,24,.30),rgba(122,10,24,0) 62%),linear-gradient(180deg,#1D060E 0%,#17050B 42%,#12040A 100%);background-color:var(--wine)}
 .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--hair)}
 .topbar>div:first-child{flex:1 1 min(380px,100%);min-width:0}
 .topbar .refresh{flex:0 0 auto;margin-left:auto}
