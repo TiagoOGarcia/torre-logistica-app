@@ -52,34 +52,35 @@ aside{position:sticky;top:var(--marquee-h);height:calc(100vh - var(--marquee-h))
    letreiro, altura da tela e rolagem própria interna quando o menu +
    calendário passam da altura — visível o tempo todo ao rolar a página */
 aside.left{border-right:1px solid var(--line);background:#000;background-color:#000;background-image:none;
- backdrop-filter:none;-webkit-backdrop-filter:none;align-self:start;z-index:2;
+ backdrop-filter:none;-webkit-backdrop-filter:none;align-self:start;z-index:2;container-type:inline-size;
  position:sticky;top:var(--marquee-h);
  height:calc(100vh - var(--marquee-h));height:calc(100dvh - var(--marquee-h));
  min-height:calc(100vh - var(--marquee-h));min-height:calc(100dvh - var(--marquee-h));
  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
-aside.right{border-left:1px solid var(--line);overflow-y:auto;overflow-x:hidden;padding:22px 14px;overscroll-behavior:contain}
-@media(max-width:1240px){aside{padding:18px 14px}aside.right{padding:18px 12px}
- .brand strong{font-size:26px}nav button{font-size:14px;padding:9px 11px}
+/* barra direita travada: altura da tela, SEM rolagem própria —
+   o funil inteiro (cubos + textos) escala pela altura e cabe 100% */
+aside.right{border-left:1px solid var(--line);overflow:hidden;padding:14px 10px 12px;min-height:0}
+@media(max-width:1240px){aside{padding:18px 14px}aside.right{padding:12px 9px}
+ nav button{font-size:14px;padding:9px 11px}
  .cal-label{font-size:20px}.cal-month{font-size:17px}.cal-day{min-height:31px;font-size:13px}
- .side-funnel h2{font-size:22px}.fcube .fv{font-size:31px}
  .conf-table th{font-size:14px}}
 @media(max-width:1020px){.layout{grid-template-columns:clamp(198px,21vw,226px) minmax(0,1fr) clamp(178px,19vw,204px)}
- aside{padding:16px 12px;gap:11px}aside.right{padding:16px 10px}
- .brand{font-size:11.5px}.brand strong{font-size:23px}
+ aside{padding:16px 12px;gap:11px}aside.right{padding:11px 8px}
+ .brand{font-size:11.5px}
  nav button{font-size:13.5px;padding:8px 10px}.nav-ico{width:29px;height:29px}
  nav button.sub{margin-left:14px;padding-left:20px;font-size:12.5px}
  .cal-label{font-size:18px}.cal-month{font-size:15.5px}.cal-week,.cal-grid{gap:3px}
  .cal-day{min-height:29px;font-size:12.5px;padding-bottom:8px}.cal-blank{min-height:29px}
  .cal-nav{width:28px;height:30px;min-height:30px;font-size:17px}
- .cal-hint{font-size:11px}.side-funnel{padding:12px 9px}.side-funnel h2{font-size:20px}
- .fcube .fv{font-size:28px}.fcube .fl{font-size:10px}.fmeta .fd{font-size:10px}
+ .cal-hint{font-size:11px}
  .mapwrap{grid-template-columns:1fr;gap:12px}
  .map-legend{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}}
-.brand{position:relative;font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:600;letter-spacing:.24em;color:var(--yellow);text-transform:uppercase;border-bottom:1px solid var(--hair);padding-bottom:12px;flex:0 0 auto}
-.brand strong{display:block;font-size:28px;font-weight:700;letter-spacing:.03em;color:#fff;line-height:1.05;margin-top:3px}
+.brand{position:relative;font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:600;letter-spacing:.24em;color:var(--yellow);text-transform:uppercase;border-bottom:1px solid var(--hair);padding-bottom:13px;flex:0 0 auto}
+/* título numa linha só, dimensionado pela largura da lateral (cqw) */
+.brand strong{display:block;font-size:22px;font-size:clamp(16px,7.5cqw,24px);font-weight:700;letter-spacing:.015em;color:#fff;line-height:1.05;margin-top:3px;white-space:nowrap}
 .brand strong span{color:var(--yellow)}
 /* linha decorativa curta embaixo do título, igual à do TEMPO DA OPERAÇÃO */
-.brand::after{content:"";position:absolute;left:0;bottom:-1px;width:56px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--red),var(--yellow))}
+.brand::after{content:"";position:absolute;left:0;bottom:-2px;width:64px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--red),var(--yellow));box-shadow:0 0 10px rgba(255,179,0,.45);z-index:1}
 nav{display:grid;gap:8px;flex:0 0 auto}
 .nav-group{display:grid;gap:4px;align-content:start}
 nav button{text-align:left;border:1px solid var(--hair);background:rgba(255,255,255,.04);color:#fff;border-radius:12px;padding:10px 13px;font-size:15px;font-weight:700;line-height:1.3;transition:border-color .18s,background .18s,color .18s}
@@ -167,7 +168,7 @@ h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(30px,3.4vw,52px);fo
 h2{position:relative;font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:0 0 15px;padding:0 0 11px 14px;border-bottom:1px solid var(--hair);line-height:1.15}
 h2::before{content:"";position:absolute;left:0;top:3px;width:3px;height:18px;border-radius:2px;background:var(--yellow)}
 /* linha decorativa curta embaixo do título do bloco/top, igual à do TEMPO DA OPERAÇÃO */
-h2::after{content:"";position:absolute;left:14px;bottom:-1px;width:56px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--red),var(--yellow))}
+h2::after{content:"";position:absolute;left:14px;bottom:-2px;width:60px;height:3.5px;border-radius:2px;background:linear-gradient(90deg,var(--red),var(--yellow));box-shadow:0 0 9px rgba(255,179,0,.40);z-index:1}
 h2 span{color:var(--yellow)}
 h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--faint);font-weight:600;text-align:right;padding-top:5px}
 .ringwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;flex:1;padding:4px 2px}
@@ -262,45 +263,58 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .hour .col{width:100%;max-width:40px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#ffd166,var(--yellow) 55%,#b36a00);box-shadow:0 0 10px rgba(255,179,0,.28);min-height:3px}
 .hour .hv{font-weight:800;font-size:12.5px;margin-bottom:4px;font-variant-numeric:tabular-nums}
 .hour .hl{font-size:10.5px;color:var(--faint);margin-top:6px;font-weight:700;font-variant-numeric:tabular-nums}
-#side-funnel{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
-.side-funnel{flex:1;display:flex;flex-direction:column;min-height:0;padding:14px 12px}
-.funnel-foot{flex:0 0 auto;font-size:11px;line-height:1.45;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 11px}
+#side-funnel{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+.side-funnel{flex:1;display:flex;flex-direction:column;min-height:0;padding:12px 10px 10px;overflow:hidden}
+.funnel-foot{flex:0 0 auto;font-size:clamp(9px,1.35dvh,11px);line-height:1.35;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 10px}
 .funnel-foot b{color:var(--yellow)}
-.side-funnel h2{margin:0 0 4px;padding:0 0 8px;border-bottom:0;font-size:25px;line-height:1.08;text-align:center;color:var(--yellow)}
+.side-funnel h2{margin:0;padding:0 0 clamp(5px,1dvh,9px);border-bottom:0;font-size:clamp(18px,3.4dvh,28px);line-height:1.04;text-align:center;color:var(--yellow)}
 .side-funnel h2 span{color:var(--yellow)}
 .side-funnel h2::before{display:none}
-.side-funnel h2::after{content:"";position:absolute;left:50%;bottom:0;width:56px;height:3px;border-radius:2px;transform:translateX(-50%);background:linear-gradient(90deg,var(--red),var(--yellow))}
-.side-funnel .fsub{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;line-height:1.4;text-align:center}
-.funnel-wrap{position:relative;flex:1;min-height:0}
-.funnel{height:100%;overflow-y:auto;overflow-x:hidden;padding:4px 7px 2px;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin}
+.side-funnel h2::after{content:"";position:absolute;left:50%;bottom:0;width:64px;height:4px;border-radius:2px;transform:translateX(-50%);background:linear-gradient(90deg,var(--red),var(--yellow));box-shadow:0 0 10px rgba(255,179,0,.45)}
+.side-funnel .fsub{color:var(--muted);font-size:clamp(9px,1.5dvh,11.5px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:clamp(4px,.8dvh,8px) 0 clamp(2px,.5dvh,6px);line-height:1.35;text-align:center}
+.funnel-wrap{position:relative;flex:1;min-height:0;display:flex}
+/* fio dourado vertical na borda direita, igual ao painel do WhatsApp */
+.funnel-wrap::after{content:"";position:absolute;right:1px;top:2px;bottom:2px;width:2px;border-radius:2px;
+ background:linear-gradient(180deg,transparent,rgba(255,179,0,.55) 12%,rgba(255,179,0,.55) 88%,transparent);pointer-events:none}
+/* sem rolagem: as etapas dividem a altura disponível da tela */
+.funnel{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(1px,.5dvh,6px);padding:5px 10px 3px 5px;overflow:hidden}
 /* cubos 3D em espiral, iguais ao painel estático do WhatsApp:
-   face superior clara, frontal em degradê claro→escuro afunilando,
-   laterais escuras, sombra e glow; inclinados alternando, sem seta.
-   Número + rótulo dentro do bloco; etapa, descrição e % fora, embaixo */
-.funit{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.fcube{position:relative;width:var(--w,100%);max-width:340px;margin-inline:auto;padding-top:15px;
- filter:drop-shadow(0 13px 13px rgba(0,0,0,.48)) drop-shadow(0 0 11px var(--glow,rgba(255,179,0,.30)))}
-.funit:nth-child(odd) .fcube{transform:rotate(-1.7deg) translateX(-3px)}
-.funit:nth-child(even) .fcube{transform:rotate(1.7deg) translateX(3px)}
-.fc-top{position:absolute;left:0;right:0;top:0;height:16px;clip-path:polygon(0 100%,5.5% 0,94.5% 0,100% 100%);
- background:linear-gradient(100deg,var(--ctop),var(--c1) 62%,var(--c2))}
-.fc-front{position:relative;clip-path:polygon(0 0,100% 0,92.5% 100%,7.5% 100%);
- background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 34%),
- linear-gradient(112deg,var(--c1) 0%,var(--c2) 54%,var(--c3) 100%);
- padding:9px 16px 12px;text-align:center;color:var(--cink,#fff)}
-.fc-side{position:absolute;top:15px;bottom:0;width:100%;pointer-events:none}
-.fc-side.left{left:0;clip-path:polygon(0 0,7.5% 100%,12% 100%,3.5% 0);
- background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.05))}
-.fc-side.right{right:0;clip-path:polygon(100% 0,92.5% 100%,88% 100%,96.5% 0);
- background:linear-gradient(270deg,rgba(0,0,0,.46),rgba(0,0,0,.05))}
-.fcube .fv{font-family:"Barlow Condensed",sans-serif;font-size:36px;font-weight:700;line-height:1.02;
+   face superior clara bem visível, frontal afunilando em degradê
+   claro→escuro, laterais escuras, sombra e glow; inclinados
+   alternando, sem seta. Número grande + rótulo dentro do bloco;
+   etapa, descrição e % fora, embaixo. Tudo escala pela altura
+   da tela (dvh/clamp) para caber inteiro, travado, sem rolar */
+.funit{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.fcube{--top-h:clamp(10px,2dvh,19px);position:relative;flex:1 1 auto;min-height:0;
+ max-height:clamp(58px,11.5dvh,108px);width:var(--w,100%);max-width:340px;margin-inline:auto;
+ padding-top:var(--top-h);display:flex;flex-direction:column;
+ filter:drop-shadow(0 14px 14px rgba(0,0,0,.52)) drop-shadow(0 0 12px var(--glow,rgba(255,179,0,.32)))}
+.funnel.s4 .fcube{max-height:clamp(64px,13dvh,122px)}
+.funit:nth-child(odd) .fcube{transform:rotate(-2.1deg) translateX(-4px)}
+.funit:nth-child(even) .fcube{transform:rotate(2.1deg) translateX(4px)}
+.fc-top{position:absolute;left:0;right:0;top:0;height:calc(var(--top-h) + 1px);clip-path:polygon(0 100%,6% 0,94% 0,100% 100%);
+ background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),
+ linear-gradient(100deg,var(--ctop),var(--c1) 58%,var(--c2))}
+.fc-front{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ clip-path:polygon(0 0,100% 0,90% 100%,10% 100%);
+ background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 30%),
+ linear-gradient(0deg,rgba(0,0,0,.30),rgba(0,0,0,0) 34%),
+ linear-gradient(112deg,var(--c1) 0%,var(--c2) 52%,var(--c3) 100%);
+ padding:2px 15px 4px;text-align:center;color:var(--cink,#fff)}
+.fc-side{position:absolute;top:var(--top-h);bottom:0;width:100%;pointer-events:none}
+.fc-side.left{left:0;clip-path:polygon(0 0,10% 100%,15.5% 100%,3.5% 0);
+ background:linear-gradient(90deg,rgba(0,0,0,.50),rgba(0,0,0,.06))}
+.fc-side.right{right:0;clip-path:polygon(100% 0,90% 100%,84.5% 100%,96.5% 0);
+ background:linear-gradient(270deg,rgba(0,0,0,.55),rgba(0,0,0,.06))}
+.fcube .fv{font-family:Archivo,sans-serif;font-size:clamp(19px,4.4dvh,44px);font-weight:900;line-height:1.02;letter-spacing:-.01em;
  font-variant-numeric:tabular-nums;overflow-wrap:break-word;max-width:100%;color:var(--cval,var(--cink,#fff));
  text-shadow:0 1px 3px rgba(0,0,0,.30)}
-.fcube .fl{font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;line-height:1.3;margin-top:2px}
-.fmeta{position:relative;text-align:center;padding:7px 38px 2px}
-.fmeta .fs{display:block;font-size:13.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#fff;line-height:1.3}
-.fmeta .fd{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.4;margin-top:1px;overflow-wrap:anywhere}
-.fmeta .fpct{position:absolute;right:0;top:8px;font-size:13px;font-weight:900;color:var(--yellow);font-variant-numeric:tabular-nums}
+.funnel.s4 .fcube .fv{font-size:clamp(21px,5dvh,48px)}
+.fcube .fl{font-size:clamp(8.5px,1.5dvh,12.5px);font-weight:900;letter-spacing:.09em;text-transform:uppercase;line-height:1.25;margin-top:1px}
+.fmeta{flex:0 0 auto;position:relative;text-align:center;padding:clamp(3px,.7dvh,7px) 36px 0}
+.fmeta .fs{display:block;font-size:clamp(10.5px,1.95dvh,15px);font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#fff;line-height:1.15}
+.fmeta .fd{display:block;font-size:clamp(8.5px,1.45dvh,11.5px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.25;margin-top:1px;overflow-wrap:anywhere}
+.fmeta .fpct{position:absolute;right:2px;top:clamp(4px,.8dvh,8px);font-size:clamp(10.5px,1.9dvh,14.5px);font-weight:900;color:var(--yellow);font-variant-numeric:tabular-nums}
 .funnel-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center;line-height:1.5;padding:16px 6px;min-height:130px;font-size:14px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .tools input{flex:1 1 min(240px,100%);min-height:42px;border-radius:10px;border:1px solid var(--hair);background:rgba(0,0,0,.30);color:#fff;padding:0 14px;outline:none;min-width:0;font-size:14px}
@@ -395,7 +409,7 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  aside.right{border-left:0;border-top:1px solid var(--line);overflow:visible;padding:14px}
  .brand{background:#000;padding:14px 14px 12px}
  .brand::after{left:14px}
- .brand strong{font-size:26px;display:block;margin-left:0}
+ .brand strong{font-size:clamp(23px,6.4vw,30px);display:block;margin-left:0}
  nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
   position:sticky;top:var(--marquee-h);z-index:900;background:#000;
   padding:10px 14px 12px;border-bottom:1px solid var(--line);
@@ -432,11 +446,18 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .cal-month{font-size:21px}
  nav button small{font-size:10.5px}
  #side-funnel{flex:none}
- .side-funnel{flex:none;min-height:0;width:100%}
+ .side-funnel{flex:none;min-height:0;width:100%;overflow:visible;padding:14px 12px 12px}
+ .side-funnel h2{font-size:28px}
  .funnel-wrap{flex:none}
- .funnel{height:auto;overflow:visible}
+ .funnel-wrap::after{display:none}
+ .funnel{height:auto;overflow:visible;gap:10px;padding:6px 8px 2px}
  .funit{flex:none}
- .fcube .fv{font-size:34px}
+ .fcube,.funnel.s4 .fcube{flex:none;max-height:none}
+ .fc-front{padding:12px 16px 14px}
+ .fcube .fv,.funnel.s4 .fcube .fv{font-size:38px}
+ .fcube .fl{font-size:12px}
+ .fmeta{padding-top:7px}
+ .fmeta .fs{font-size:15px}.fmeta .fd{font-size:11.5px}.fmeta .fpct{font-size:14.5px;top:8px}
  .funnel-empty{padding:16px 6px}
  main{padding:20px 14px 40px}
  .topbar{margin-bottom:18px;padding-bottom:14px}
@@ -460,8 +481,8 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
 /* telas baixas: menu compacto (e o menu continua rolável se não couber) */
 @media(min-width:861px) and (max-height:780px){
  aside{padding:14px 16px;gap:10px}
+ aside.right{padding:12px 9px}
  .brand{padding-bottom:9px}
- .brand strong{font-size:24px}
  nav{gap:6px}
  .nav-group{gap:3px}
  nav button{padding:8px 12px}
@@ -1114,16 +1135,16 @@ function funnelFoot(){
 }
 /* etapa: [etapa, número grande, rótulo dentro do bloco, descrição fora, % fora] */
 function funnelBlock(sub,steps){
-  var widths=[100,93,86,79,70];
+  var widths=[100,95,90,84,75];
   /* amarelo INÍCIO, laranja MEIO, vermelho FIM, roxo BDV/QUALIDADE, vinho TEMPO TOTAL */
   var cols=[
-    '--ctop:#fff3bd;--c1:#ffd94d;--c2:#f7b733;--c3:#b96a00;--cink:#331a00;--glow:rgba(255,179,0,.38)',
-    '--ctop:#ffd9ae;--c1:#ffb26b;--c2:#f0832e;--c3:#a8320f;--cink:#fff;--glow:rgba(240,131,46,.36)',
-    '--ctop:#ffc2c2;--c1:#ff8f8f;--c2:#d81e26;--c3:#6e060e;--cink:#fff;--glow:rgba(227,6,19,.40)',
-    '--ctop:#e2d4ff;--c1:#c4a6ff;--c2:#7c3aed;--c3:#34105f;--cink:#fff;--glow:rgba(124,58,237,.42)',
-    '--ctop:#b05268;--c1:#8a2438;--c2:#57101d;--c3:#20030b;--cink:#fff;--cval:#FFB300;--glow:rgba(227,6,19,.30)'];
-  return '<section class="panel side-funnel"><h2>Tempo da <span>Operação</span></h2><div class="fsub">'+esc(sub)+'</div>'
-   +'<div class="funnel-wrap"><div class="funnel">'
+    '--ctop:#fff7c4;--c1:#ffe259;--c2:#ffb300;--c3:#c77400;--cink:#2e1a00;--glow:rgba(255,179,0,.40)',
+    '--ctop:#ffe3b3;--c1:#ffb257;--c2:#f4761b;--c3:#9c2f08;--cink:#fff;--glow:rgba(244,118,27,.38)',
+    '--ctop:#ffd2cc;--c1:#ff7a72;--c2:#e30613;--c3:#6e060e;--cink:#fff;--glow:rgba(227,6,19,.42)',
+    '--ctop:#eadcff;--c1:#b78cff;--c2:#7c3aed;--c3:#2e0a57;--cink:#fff;--glow:rgba(124,58,237,.44)',
+    '--ctop:#c46a7d;--c1:#93273c;--c2:#5c1220;--c3:#1d0209;--cink:#fff;--cval:#FFB300;--glow:rgba(227,6,19,.32)'];
+  return '<section class="panel side-funnel"><h2>Tempo da<br><span>Operação</span></h2><div class="fsub">'+esc(sub)+'</div>'
+   +'<div class="funnel-wrap"><div class="funnel s'+steps.length+'">'
    +steps.map(function(st,i){
      var last=(i===steps.length-1);
      var w=last?widths[4]:widths[Math.min(i,3)];
@@ -1189,7 +1210,7 @@ function renderSideFunnel(){
     :SHEETS[id].label+' · ao vivo'+(id==='expedicao'&&expData()?' · '+expData().data:'');
   var steps=funnelSteps(id);
   if(steps){el.innerHTML=funnelBlock(sub,steps);return}
-  el.innerHTML='<section class="panel side-funnel"><h2>Tempo da <span>Operação</span></h2><div class="fsub">'+esc(sub)+'</div>'
+  el.innerHTML='<section class="panel side-funnel"><h2>Tempo da<br><span>Operação</span></h2><div class="fsub">'+esc(sub)+'</div>'
    +'<div class="funnel-empty">'+(liveErr[id]
       ?'<div><b>Erro de leitura.</b><br>'+esc(liveErr[id])+'</div>'
       :'<div class="spin"></div><div>'+(isHist()?'Buscando o histórico guardado…':'Lendo a planilha…')+'</div>')
