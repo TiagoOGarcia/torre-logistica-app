@@ -1446,11 +1446,11 @@ function renderRecebimento(id){
 
   /* coluna principal + funil (FLV) */
   var mainCol='<div class="stack">';
-  mainCol+='<div class="grid2"><section class="panel"><h2>% <span>Finalizadas</span></h2>'
+  mainCol+='<div class="grid2"><section class="panel"><h2>Carros <span>por status</span></h2>'
+    +bars(c.order.map(function(s){return[s,counts[s]]}),cars.length)+'</section>'
+    +'<section class="panel"><h2>% <span>Finalizadas</span></h2>'
     +ring(pct,'Finalizadas','<b>'+c.recebidos+' de '+c.presentes+'</b> carros finalizados<br>sobre os carros presentes')
-    +'</section>'
-    +'<section class="panel"><h2>Carros <span>por status</span></h2>'
-    +bars(c.order.map(function(s){return[s,counts[s]]}),cars.length)+'</section></div>';
+    +'</section></div>';
   mainCol+='<div class="grid2">'
     +demorandoBlock('Demorando Mais <span>- Liberação</span>',c.demorando,c.nowM,'Nenhum carro aguardando liberação.')
     +demorandoBlock('Demorando em <span>Conferência</span>',c.emConferencia,c.nowM,'Nenhum em conferência.')
