@@ -281,34 +281,36 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 /* sem rolagem: as etapas dividem a altura disponível da tela */
 .funnel{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(0px,.35dvh,4px);padding:4px 8px 2px 4px;overflow:hidden}
 /* cubos em espiral, iguais ao painel estático do WhatsApp:
-   o efeito 3D fica só no fundo do bloco — face superior clara e
-   frontal afunilando em degradê claro→escuro, com sombra e glow.
-   Nada de faces laterais/escuras nas bordas dos lados. Inclinados
-   alternando, sem seta. Número grande + rótulo dentro do bloco;
+   o efeito 3D fica só EMBAIXO do bloco — nada de tampa clara em
+   cima nem faces laterais. A frontal é larga em cima e afunila/
+   estreita para baixo em degradê claro→escuro descendo, com a
+   base escura e a sombra embaixo. Inclinados alternando, sem
+   seta. Número grande + rótulo dentro do bloco;
    etapa, descrição e % fora, embaixo. Título, textos e cubos
    escalam juntos pela altura da tela (dvh/clamp, pisos baixos)
    e cada cubo tem altura mínima para número + rótulo inteiros:
    as 5 etapas cabem inteiras na altura toda, travadas, sem
    rolar e sem cubo amassado/cortado */
 .funit{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.fcube{--top-h:clamp(6px,1.55dvh,16px);--fv:clamp(14px,3.7dvh,38px);--fl:clamp(6.5px,1.2dvh,11px);
+.fcube{--base-h:clamp(5px,1.3dvh,13px);--fv:clamp(14px,3.7dvh,38px);--fl:clamp(6.5px,1.2dvh,11px);
  position:relative;flex:1 1 auto;
- min-height:calc(var(--top-h) + var(--fv)*1.02 + var(--fl)*1.25 + 8px);
+ min-height:calc(var(--base-h) + var(--fv)*1.02 + var(--fl)*1.25 + 8px);
  max-height:clamp(52px,12.5dvh,120px);width:var(--w,100%);max-width:340px;margin-inline:auto;
- padding-top:var(--top-h);display:flex;flex-direction:column;
+ padding-bottom:var(--base-h);display:flex;flex-direction:column;
  filter:drop-shadow(0 14px 14px rgba(0,0,0,.52)) drop-shadow(0 0 12px var(--glow,rgba(255,179,0,.32)))}
 .funnel.s4 .fcube{--fv:clamp(16px,4.3dvh,42px);max-height:clamp(58px,14.5dvh,135px)}
 .funit:nth-child(odd) .fcube{transform:rotate(-2.1deg) translateX(-4px)}
 .funit:nth-child(even) .fcube{transform:rotate(2.1deg) translateX(4px)}
-.fc-top{position:absolute;left:0;right:0;top:0;height:calc(var(--top-h) + 1px);clip-path:polygon(0 100%,6% 0,94% 0,100% 100%);
- background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),
- linear-gradient(100deg,var(--ctop),var(--c1) 58%,var(--c2))}
+/* base escura embaixo: nasce na largura do pé da frontal (10%–90%)
+   e estreita mais um pouco, como a parte de baixo do cubo */
+.fc-base{position:absolute;left:10%;right:10%;bottom:0;height:calc(var(--base-h) + 1px);
+ clip-path:polygon(0 0,100% 0,91% 100%,9% 100%);
+ background:linear-gradient(180deg,var(--c3),rgba(0,0,0,.72))}
 .fc-front{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
  clip-path:polygon(0 0,100% 0,90% 100%,10% 100%);
- background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 30%),
- linear-gradient(0deg,rgba(0,0,0,.30),rgba(0,0,0,0) 34%),
- linear-gradient(112deg,var(--c1) 0%,var(--c2) 52%,var(--c3) 100%);
- padding:1px 13px 3px;text-align:center;color:var(--cink,#fff)}
+ background:linear-gradient(0deg,rgba(0,0,0,.38),rgba(0,0,0,0) 32%),
+ linear-gradient(168deg,var(--c1) 0%,var(--c2) 52%,var(--c3) 100%);
+ padding:3px 13px 1px;text-align:center;color:var(--cink,#fff)}
 .fcube .fv{font-family:Archivo,sans-serif;font-size:var(--fv);font-weight:900;line-height:1.02;letter-spacing:-.01em;
  font-variant-numeric:tabular-nums;overflow-wrap:break-word;max-width:100%;color:var(--cval,var(--cink,#fff));
  text-shadow:0 1px 3px rgba(0,0,0,.30)}
@@ -461,7 +463,7 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .funnel-wrap::after{display:none}
  .funnel{height:auto;overflow:visible;gap:10px;padding:6px 8px 2px}
  .funit{flex:none}
- .fcube,.funnel.s4 .fcube{--top-h:17px;flex:none;min-height:0;max-height:none}
+ .fcube,.funnel.s4 .fcube{--base-h:13px;flex:none;min-height:0;max-height:none}
  .fc-front{padding:12px 16px 14px}
  .fcube .fv,.funnel.s4 .fcube .fv{font-size:38px}
  .fcube .fl{font-size:12px}
@@ -1147,11 +1149,11 @@ function funnelBlock(sub,steps){
   var widths=[100,95,90,84,75];
   /* amarelo INÍCIO, laranja MEIO, vermelho FIM, roxo BDV/QUALIDADE, vinho TEMPO TOTAL */
   var cols=[
-    '--ctop:#fff7c4;--c1:#ffe259;--c2:#ffb300;--c3:#c77400;--cink:#2e1a00;--glow:rgba(255,179,0,.40)',
-    '--ctop:#ffe3b3;--c1:#ffb257;--c2:#f4761b;--c3:#9c2f08;--cink:#fff;--glow:rgba(244,118,27,.38)',
-    '--ctop:#ffd2cc;--c1:#ff7a72;--c2:#e30613;--c3:#6e060e;--cink:#fff;--glow:rgba(227,6,19,.42)',
-    '--ctop:#eadcff;--c1:#b78cff;--c2:#7c3aed;--c3:#2e0a57;--cink:#fff;--glow:rgba(124,58,237,.44)',
-    '--ctop:#c46a7d;--c1:#93273c;--c2:#5c1220;--c3:#1d0209;--cink:#fff;--cval:#FFB300;--glow:rgba(227,6,19,.32)'];
+    '--c1:#ffe259;--c2:#ffb300;--c3:#c77400;--cink:#2e1a00;--glow:rgba(255,179,0,.40)',
+    '--c1:#ffb257;--c2:#f4761b;--c3:#9c2f08;--cink:#fff;--glow:rgba(244,118,27,.38)',
+    '--c1:#ff7a72;--c2:#e30613;--c3:#6e060e;--cink:#fff;--glow:rgba(227,6,19,.42)',
+    '--c1:#b78cff;--c2:#7c3aed;--c3:#2e0a57;--cink:#fff;--glow:rgba(124,58,237,.44)',
+    '--c1:#93273c;--c2:#5c1220;--c3:#1d0209;--cink:#fff;--cval:#FFB300;--glow:rgba(227,6,19,.32)'];
   return '<section class="panel side-funnel"><h2>Tempo da<br><span>Operação</span></h2><div class="fsub">'+esc(sub)+'</div>'
    +'<div class="funnel-wrap"><div class="funnel s'+steps.length+'">'
    +steps.map(function(st,i){
@@ -1159,8 +1161,8 @@ function funnelBlock(sub,steps){
      var w=last?widths[4]:widths[Math.min(i,3)];
      var col=last?cols[4]:cols[Math.min(i,3)];
      return '<div class="funit"><div class="fcube" style="--w:'+w+'%;'+col+'">'
-     +'<i class="fc-top"></i><div class="fc-front"><div class="fv">'+esc(st[1])+'</div>'
-     +'<div class="fl">'+esc(st[2])+'</div></div></div>'
+     +'<div class="fc-front"><div class="fv">'+esc(st[1])+'</div>'
+     +'<div class="fl">'+esc(st[2])+'</div></div><i class="fc-base"></i></div>'
      +'<div class="fmeta"><span class="fs">'+esc(st[0])+'</span>'
      +(st[3]?'<span class="fd">'+esc(st[3])+'</span>':'')
      +(st[4]?'<span class="fpct">'+esc(st[4])+'</span>':'')
