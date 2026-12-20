@@ -227,6 +227,13 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .ringwrap.center .ring{width:clamp(122px,10vw,146px)}
 .ringwrap.center .ring .pct b{font-size:43px}
 .ringwrap.center .ring-txt{flex:none;color:#fff;font-weight:700;font-size:16.5px}
+/* Recebimento: rosca bem maior, centralizada, texto embaixo (Tiago, 2026-12-20) */
+.ringwrap.center.big{gap:18px}
+.ringwrap.center.big .ring{width:clamp(176px,46vw,238px);height:auto}
+.ringwrap.center.big .ring .pct b{font-size:clamp(52px,5vw,68px)}
+.ringwrap.center.big .ring .pct small{font-size:11.5px}
+.ringwrap.center.big .ring-txt{font-size:18px;line-height:1.55}
+.ringwrap.center.big .ring-txt b{font-size:21px}
 .ring-txt b{color:#fff;font-size:18px}
 .bar-row{display:grid;grid-template-columns:minmax(min(116px,38%),152px) minmax(0,1fr) 34px;gap:12px;align-items:center;margin:9px 0;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
 .track{height:14px;background:rgba(0,0,0,.42);border-radius:99px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
@@ -1201,7 +1208,7 @@ function kpis(items){return '<section class="kpis">'+items.map(function(x){
 function bars(items,max){max=max||Math.max.apply(null,items.map(function(x){return x[1]}).concat([1]));
   return items.map(function(x){var c=statusColors(x[0]);
     return '<div class="bar-row"><div>'+esc(x[0])+'</div><div class="track"><div class="fill" style="width:'+(max?x[1]/max*100:0)+'%;--c1:'+c[0]+';--c2:'+c[1]+'"></div></div><div class="v">'+x[1]+'</div></div>'}).join('')}
-function ring(pct,label,txt,center){
+function ring(pct,label,txt,center,big){
   /* degrade ao longo do arco preenchido: amarelo -> laranja -> vermelho,
      igual ao painel estatico (segmentos interpolados, nao gradiente diagonal) */
   var r=72,circ=2*Math.PI*r,p=Math.max(0,Math.min(100,pct));
@@ -1222,7 +1229,7 @@ function ring(pct,label,txt,center){
     arc+='<circle cx="'+(84+r)+'" cy="84" r="7.5" fill="'+cor(0)+'"/>'
        +'<circle cx="'+(84+r*Math.cos(ang))+'" cy="'+(84+r*Math.sin(ang))+'" r="7.5" fill="'+cor(1)+'"/>';
   }
-  return '<div class="ringwrap'+(center?' center':'')+'"><div class="ring"><svg width="168" height="168" viewBox="0 0 168 168">'
+  return '<div class="ringwrap'+(center?' center':'')+(big?' big':'')+'"><div class="ring"><svg width="168" height="168" viewBox="0 0 168 168">'
    +'<circle cx="84" cy="84" r="'+r+'" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="15"/>'
    +arc+'</svg>'
    +'<div class="pct"><b>'+pct+'%</b><small>'+label+'</small></div></div>'
@@ -1449,7 +1456,7 @@ function renderRecebimento(id){
   mainCol+='<div class="grid2"><section class="panel"><h2>Carros <span>por status</span></h2>'
     +bars(c.order.map(function(s){return[s,counts[s]]}),cars.length)+'</section>'
     +'<section class="panel"><h2>% <span>Finalizadas</span></h2>'
-    +ring(pct,'Finalizadas','<b>'+c.recebidos+' de '+c.presentes+'</b> carros finalizados<br>sobre os carros presentes')
+    +ring(pct,'Finalizadas','<b>'+c.recebidos+' de '+c.presentes+'</b> carros finalizados<br>sobre os carros presentes',true,true)
     +'</section></div>';
   mainCol+='<div class="grid2">'
     +demorandoBlock('Demorando Mais <span>- Liberação</span>',c.demorando,c.nowM,'Nenhum carro aguardando liberação.')
