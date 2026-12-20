@@ -76,7 +76,8 @@ aside.right{border-left:1px solid var(--line);overflow-y:auto;overflow-x:hidden;
  .mapwrap{grid-template-columns:1fr;gap:12px}
  .map-legend{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}}
 .brand{font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:600;letter-spacing:.24em;color:var(--yellow);text-transform:uppercase;border-bottom:1px solid var(--hair);padding-bottom:12px;flex:0 0 auto}
-.brand strong{display:block;font-size:29px;font-weight:700;letter-spacing:.045em;color:#fff;line-height:1.05;margin-top:3px}
+.brand strong{display:block;font-size:28px;font-weight:700;letter-spacing:.03em;color:#fff;line-height:1.05;margin-top:3px}
+.brand strong span{color:var(--yellow)}
 nav{display:grid;gap:8px;flex:0 0 auto}
 .nav-group{display:grid;gap:4px;align-content:start}
 nav button{text-align:left;border:1px solid var(--hair);background:rgba(255,255,255,.04);color:#fff;border-radius:12px;padding:10px 13px;font-size:15px;font-weight:700;line-height:1.3;transition:border-color .18s,background .18s,color .18s}
@@ -196,7 +197,8 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .alert button:hover{border-color:#ffb3b8}
 .notice{border:1px solid var(--line);background:rgba(255,179,0,.07);border-radius:12px;padding:13px 16px;margin-bottom:14px;line-height:1.6;font-size:14px;color:var(--muted)}
 .notice b{color:var(--yellow)}
-/* popups de tempo estourado na Expedição: empilham no canto, sem travar a tela */
+/* popups (tempo estourado na Expedição e chegada no Recebimento):
+   empilham no canto, sem travar a tela, ficam até fechar no × */
 .alert-stack{position:fixed;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:1200;
  width:min(302px,calc(100vw - 24px));max-height:min(72dvh,560px);overflow-y:auto;overscroll-behavior:contain;
  display:grid;gap:8px;padding:2px;pointer-events:none;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.4) transparent}
@@ -222,6 +224,13 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
  letter-spacing:.03em;color:#ffb3b8;line-height:1.15}
 .time-alert .elapsed{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .time-alert .elapsed b{color:var(--yellow);font-size:13.5px}
+/* chegada no Recebimento: mesmo cartão compacto, acento verde */
+.time-alert.arrival{border-color:rgba(57,229,140,.65)}
+.time-alert.arrival::before{background:linear-gradient(90deg,#0a7a45,#39e58c,var(--yellow))}
+.time-alert.arrival .time-alert-tag{color:#6ff2ab}
+.time-alert.arrival .time-alert-kind{color:#c9ffe2;border-color:rgba(57,229,140,.55);background:rgba(10,122,69,.32)}
+.time-alert.arrival .time-alert-close:hover{border-color:#39e58c;color:#6ff2ab}
+.time-alert.arrival .elapsed b{color:#6ff2ab}
 @media(max-width:860px){
  .alert-stack{right:12px;width:min(302px,calc(100vw - 24px));max-height:58dvh;
   bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -442,7 +451,7 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
 <div class="top-marquee" aria-label="Novo Atacarejo, o Melhor Disparado!!!"><span class="marquee-text" aria-hidden="true"><b>Novo Atacarejo</b>, o Melhor Disparado!!!</span></div>
 <div class="layout">
 <aside class="left" style="background-color:#000;background-image:none">
-  <div class="brand">Novo Atacarejo<strong>Dash Dinâmico</strong></div>
+  <div class="brand">Novo Atacarejo<strong>Torre de Controle <span>998</span></strong></div>
   <nav id="nav" aria-label="Telas do dash"></nav>
   <div id="calendar"></div>
 </aside>
@@ -949,6 +958,7 @@ function fetchSheet(id){
     }else{
       var cars=(id==='flv'?mapFLV(rows):mapPereciveis(rows));
       live[id]={cars:cars,at:new Date(),dateStr:todaySP(),rows:rows};
+      detectarChegadas(id,cars);   /* popup de chegada nova (FLV/Perecíveis) */
     }
     liveErr[id]='';
   }).catch(function(e){
@@ -1419,6 +1429,77 @@ function agruparCarregamentos(cars){
       hr_final:finAdj==null?'':fmtClock(finAdj%1440),tempo_min:tempo};
   });
 }
+/* ---------- popup de chegada (Recebimento FLV e Perecíveis) ----------
+   Mesmo estilo compacto do popup da Expedição e texto no padrão do
+   alerta de chegada do WhatsApp: "🚛 Chegada FLV — FORNECEDOR ·
+   07:10 · STATUS", com placa/motorista quando estão na planilha.
+   Entrada = carro com HR CHEGADA lançada (NO SHOW não conta),
+   detectada comparando a leitura atual com a anterior na mesma
+   sessão. A primeira leitura de cada planilha só semeia a base:
+   quem já estava lá ao abrir o site não sobe popup. O popup fica
+   até fechar no ×, vários empilham sem travar a tela e o mesmo
+   carro/chegada não repete na sessão. Só no modo Ao vivo: leitura
+   que chega no Histórico é absorvida sem popup. */
+var arrivalBaseline={flv:null,pereciveis:null};  /* assinaturas dos que já chegaram */
+var arrivalBaselineDay={flv:'',pereciveis:''};
+var arrivalShown={};    /* chave da chegada -> já subiu popup nesta sessão */
+var arrivalPopups=[];   /* fila de popups de chegada aguardando o × */
+function txtOk(v){
+  v=String(v||'').trim();
+  return (!v||v==='—'||v==='-'||v.charAt(0)==='#')?'':v;
+}
+function assinaturaChegada(c){
+  return {forn:norm(c.fornecedor),placa:norm(txtOk(c.placa)),
+    motorista:norm(txtOk(c.motorista)),rm:norm(txtOk(c.rm)),
+    chegada:fmtClock(parseTimeLoose(c.chegada))};
+}
+function detectarChegadas(id,cars){
+  if(id!=='flv'&&id!=='pereciveis')return;
+  var hoje=todaySP();
+  var atuais=cars.filter(function(c){
+    return parseTimeLoose(c.chegada)!=null&&c.status!=='NO SHOW'});
+  var base=arrivalBaseline[id];
+  /* virada do dia com o site aberto: base nova, sem popup retroativo
+     e sem casar a chegada de hoje com a assinatura de ontem */
+  if(arrivalBaselineDay[id]!==hoje)base=null;
+  arrivalBaseline[id]=atuais.map(assinaturaChegada);
+  arrivalBaselineDay[id]=hoje;
+  if(!base)return;   /* primeira leitura: só semeia, quem já chegou não avisa */
+  var livres=base.slice();
+  atuais.forEach(function(c){
+    var a=assinaturaChegada(c),idx=-1,melhor=-1;
+    for(var i=0;i<livres.length;i++){
+      var b=livres[i],score=-99;
+      var mesmaPlaca=!!(a.placa&&b.placa&&a.placa===b.placa);
+      if(a.forn===b.forn||mesmaPlaca){
+        score=0;
+        if(a.forn===b.forn)score+=4;
+        if(mesmaPlaca)score+=6;
+        if(a.motorista&&a.motorista===b.motorista)score+=2;
+        if(a.rm&&a.rm===b.rm)score+=1;
+        if(a.chegada===b.chegada)score+=1;
+        /* placa diferente dos dois lados = outro carro do mesmo
+           fornecedor; exceção: mesmo motorista e mesma hora de
+           chegada é correção de placa do mesmo carro */
+        if(a.placa&&b.placa&&!mesmaPlaca){
+          score-=10;
+          if(a.forn===b.forn&&a.motorista&&a.motorista===b.motorista
+            &&a.chegada===b.chegada)score+=10;
+        }
+      }
+      if(score>melhor){melhor=score;idx=i}
+    }
+    if(idx>-1&&melhor>=4){livres.splice(idx,1);return}   /* já estava na leitura anterior */
+    var key=id+'|'+hoje+'|'+a.forn+'|'+a.placa+'|'+a.motorista+'|'+a.chegada;
+    if(arrivalShown[key])return;   /* mesmo carro/chegada não repete na sessão */
+    arrivalShown[key]=1;
+    if(isHist())return;            /* histórico: absorve sem popup */
+    arrivalPopups.push({key:key,id:id,fornecedor:resumo(c.fornecedor),
+      chegada:a.chegada,status:c.status||'SEM STATUS',
+      placa:txtOk(c.placa).toUpperCase(),motorista:txtOk(c.motorista)});
+  });
+}
+
 /* ---------- popup de tempo estourado (Expedição) ----------
    Conferente pegou o carregamento e ainda não chegou em BDV/LIBERADO:
    single loja (1 loja na placa) estoura ao passar de 01:00; conjugado
@@ -1432,7 +1513,6 @@ function agruparCarregamentos(cars){
    no marco seguinte o popup sobe de novo. Some de vez quando o
    carregamento chega em BDV/LIBERADO. */
 var alertDismissed={};   /* chave do carregamento -> marco dispensado (min, só nesta sessão) */
-var alertShownKeys='';
 function alertasTempoExpedicao(){
   if(isHist())return [];   /* histórico: sem popup de tempo estourado */
   var d=expData();if(!d||!d.cars)return [];
@@ -1460,27 +1540,67 @@ function alertasTempoExpedicao(){
   out.sort(function(a,b){return b.elapsed-a.elapsed});
   return out;
 }
-function renderAlertasExpedicao(){
+/* pilha única de popups: chegadas do Recebimento (qualquer tela, só
+   ao vivo, mais nova no topo) + tempo estourado da Expedição (só na
+   tela da Expedição, como antes). No Histórico, nenhum popup: os de
+   chegada ficam guardados na fila e voltam ao retornar ao Ao vivo. */
+var popupSig='';
+function chegadaPopupHtml(a){
+  var rotulo=(a.id==='flv'?'Chegada FLV':'Chegada Perecíveis');
+  var extra='';
+  if(a.placa)extra+='<span>Placa: <b>'+esc(a.placa)+'</b></span>';
+  if(a.motorista)extra+='<span>Motorista: <b>'+esc(a.motorista)+'</b></span>';
+  return '<article class="time-alert arrival" role="alert" aria-label="'
+   +esc(rotulo)+': '+esc(a.fornecedor)+' às '+esc(a.chegada)+', '+esc(a.status)+'">'
+   +'<div class="time-alert-head"><span class="time-alert-tag">🚛 '+esc(rotulo)+'</span>'
+   +'<span class="time-alert-kind">'+esc(a.status)+'</span>'
+   +'<button class="time-alert-close" data-dismiss-arrival="'+esc(a.key)+'" '
+   +'aria-label="Fechar aviso de chegada de '+esc(a.fornecedor)+'">×</button></div>'
+   +'<p><b>'+esc(a.fornecedor)+'</b> · '+esc(a.chegada)+' · '+esc(a.status)+'</p>'
+   +(extra?'<div class="elapsed">'+extra+'</div>':'')
+   +'</article>';
+}
+function tempoPopupHtml(a){
+  var carregamento=a.conjugado
+    ?a.lojas.join(' / ')+' - Placa '+(a.placa||'—')
+    :a.lojas[0];
+  return '<article class="time-alert" role="alert" aria-label="Tempo estourado: '
+   +esc(a.conferente)+', '+esc(carregamento)+'">'
+   +'<div class="time-alert-head"><span class="time-alert-tag">🚨 Tempo estourado</span>'
+   +'<span class="time-alert-kind">'+(a.conjugado?'Conjugado':'Single loja')+'</span>'
+   +'<button class="time-alert-close" data-dismiss-alert="'+esc(a.key)+'" '
+   +'data-dismiss-marco="'+a.marco+'" '
+   +'aria-label="Dispensar alerta de '+esc(a.conferente)+'">×</button></div>'
+   +'<p>Conferente: <b>&quot;'+esc(a.conferente)+'&quot;</b></p>'
+   +'<p>Carregamento <b>&quot;'+esc(carregamento)+'&quot;</b></p>'
+   +'<p class="over">🚨 Passou '+fmtClock(a.marco)+' hora.</p>'
+   +'<div class="elapsed"><span>Tempo decorrido: <b data-elapsed-key="'+esc(a.key)+'">'
+   +fmtClock(a.elapsed)+'</b></span>'
+   +(a.hr_inicial?'<span>Início (HR INICIAL): <b>'+esc(a.hr_inicial)+'</b></span>':'')
+   +'</div></article>';
+}
+function renderPopups(){
   var stack=document.getElementById('alert-stack');if(!stack)return;
-  if(state.screen!=='expedicao'||isHist()){
-    if(alertShownKeys){stack.innerHTML='';alertShownKeys=''}
-    return;
+  var chegadas=isHist()?[]:arrivalPopups.slice().reverse();
+  var visible=[];
+  if(state.screen==='expedicao'&&!isHist()){
+    var overdue=alertasTempoExpedicao();
+    /* carregamento que saiu do estouro (BDV/LIBERADO) limpa a dispensa:
+       se estourar de novo, o popup volta a subir */
+    var overdueKeys={};
+    overdue.forEach(function(a){overdueKeys[a.key]=1});
+    Object.keys(alertDismissed).forEach(function(k){
+      if(!overdueKeys[k])delete alertDismissed[k]});
+    /* dispensado no X some só até o próximo marco: quando o marco
+       avança (mais 1h sem entregar), o popup volta a subir */
+    visible=overdue.filter(function(a){
+      return !(alertDismissed[a.key]>=a.marco)});
   }
-  var overdue=alertasTempoExpedicao();
-  /* carregamento que saiu do estouro (BDV/LIBERADO) limpa a dispensa:
-     se estourar de novo, o popup volta a subir */
-  var overdueKeys={};
-  overdue.forEach(function(a){overdueKeys[a.key]=1});
-  Object.keys(alertDismissed).forEach(function(k){
-    if(!overdueKeys[k])delete alertDismissed[k]});
-  /* dispensado no X some só até o próximo marco: quando o marco
-     avança (mais 1h sem entregar), o popup volta a subir */
-  var visible=overdue.filter(function(a){
-    return !(alertDismissed[a.key]>=a.marco)});
   /* marco na assinatura: ao virar a hora do marco, remonta o popup
      (texto "Passou HH:MM hora." novo + animação de entrada) */
-  var sig=visible.map(function(a){return a.key+'@'+a.marco}).join('\n');
-  if(sig===alertShownKeys){
+  var sig=chegadas.map(function(a){return 'C:'+a.key}).join('\n')
+    +'||'+visible.map(function(a){return a.key+'@'+a.marco}).join('\n');
+  if(sig===popupSig){
     /* mesmos popups: só atualiza o tempo decorrido, sem remontar
        (não rouba o foco do botão fechar a cada checagem) */
     var byKey={};
@@ -1490,31 +1610,20 @@ function renderAlertasExpedicao(){
       if(a)el.textContent=fmtClock(a.elapsed)});
     return;
   }
-  alertShownKeys=sig;
-  stack.innerHTML=visible.map(function(a){
-    var carregamento=a.conjugado
-      ?a.lojas.join(' / ')+' - Placa '+(a.placa||'—')
-      :a.lojas[0];
-    return '<article class="time-alert" role="alert" aria-label="Tempo estourado: '
-     +esc(a.conferente)+', '+esc(carregamento)+'">'
-     +'<div class="time-alert-head"><span class="time-alert-tag">🚨 Tempo estourado</span>'
-     +'<span class="time-alert-kind">'+(a.conjugado?'Conjugado':'Single loja')+'</span>'
-     +'<button class="time-alert-close" data-dismiss-alert="'+esc(a.key)+'" '
-     +'data-dismiss-marco="'+a.marco+'" '
-     +'aria-label="Dispensar alerta de '+esc(a.conferente)+'">×</button></div>'
-     +'<p>Conferente: <b>&quot;'+esc(a.conferente)+'&quot;</b></p>'
-     +'<p>Carregamento <b>&quot;'+esc(carregamento)+'&quot;</b></p>'
-     +'<p class="over">🚨 Passou '+fmtClock(a.marco)+' hora.</p>'
-     +'<div class="elapsed"><span>Tempo decorrido: <b data-elapsed-key="'+esc(a.key)+'">'
-     +fmtClock(a.elapsed)+'</b></span>'
-     +(a.hr_inicial?'<span>Início (HR INICIAL): <b>'+esc(a.hr_inicial)+'</b></span>':'')
-     +'</div></article>';
-  }).join('');
+  popupSig=sig;
+  stack.innerHTML=chegadas.map(chegadaPopupHtml).join('')
+    +visible.map(tempoPopupHtml).join('');
+  stack.querySelectorAll('[data-dismiss-arrival]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-dismiss-arrival');
+      arrivalPopups=arrivalPopups.filter(function(a){return a.key!==k});
+      renderPopups();
+    })});
   stack.querySelectorAll('[data-dismiss-alert]').forEach(function(b){
     b.addEventListener('click',function(){
       alertDismissed[b.getAttribute('data-dismiss-alert')]
         =+b.getAttribute('data-dismiss-marco');
-      renderAlertasExpedicao();
+      renderPopups();
     })});
 }
 /* Tabela compacta POR CONFERENTE, igual ao painel estático do WhatsApp:
@@ -1874,7 +1983,11 @@ function goLive(){
   fetchHistIndex();
   render();
   scrollParaDash();
-  fetchSheet(state.screen);
+  /* volta ao ao vivo relendo as três: chegada nova no Recebimento
+     sobe popup, sem depender da tela aberta */
+  fetchSheet('flv');
+  fetchSheet('pereciveis');
+  fetchSheet('expedicao');
 }
 function renderCalendar(){
   var el=document.getElementById('calendar');if(!el)return;
@@ -1948,7 +2061,7 @@ function render(){
   else if(state.view==='produtividade')renderProdutividade(state.screen);
   else if(state.screen==='expedicao')renderExpedicao();
   else renderRecebimento(state.screen);
-  renderAlertasExpedicao();
+  renderPopups();
 }
 render();
 fetchHistIndex();   /* pontos verdes dos dias com cópia guardada */
@@ -1959,20 +2072,24 @@ setInterval(function(){
   if(document.hidden)return;
   fetchHistIndex();   /* dia novo guardado entra no calendário sozinho */
   if(isHist())return;   /* auto-refresh das planilhas só no ao vivo */
-  fetchSheet(state.screen);
+  /* as três planilhas, não só a tela aberta: a chegada no
+     Recebimento sobe popup mesmo olhando a Expedição */
+  fetchSheet('flv');
+  fetchSheet('pereciveis');
+  fetchSheet('expedicao');
 },60000);
 /* popup de tempo estourado: além de cada atualização dos dados
-   (render chama renderAlertasExpedicao), confere a cada minuto
+   (render chama renderPopups), confere a cada minuto
    para o alerta subir na hora em que cada marco é cruzado
    (repete de hora em hora até o carregamento chegar em BDV/LIBERADO) */
 setInterval(function(){
   if(document.hidden)return;
-  renderAlertasExpedicao();
+  renderPopups();
 },60000);
 document.addEventListener('visibilitychange',function(){
   if(document.hidden)return;
   fetchHistIndex();
-  if(!isHist())fetchSheet(state.screen);
+  if(!isHist()){fetchSheet('flv');fetchSheet('pereciveis');fetchSheet('expedicao')}
 });
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body>
