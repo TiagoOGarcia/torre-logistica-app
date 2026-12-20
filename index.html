@@ -164,6 +164,29 @@ h1::after{content:"";position:absolute;left:2px;bottom:0;width:64px;height:4px;b
 .kpi .l{order:-1;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;line-height:1.4}
 .kpi .n{font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,2.8vw,43px);font-weight:700;line-height:1;color:var(--kc);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .kpi .d{font-size:12.5px;color:var(--faint);margin-top:auto;padding-top:7px;line-height:1.4;overflow-wrap:anywhere}
+/* vidro mais forte SÓ nos blocos do centro (main): mais translúcido e
+   brilhante, borda clara visível, brilho no topo e sombra mais marcada,
+   com véu vinho por baixo para os números/textos seguirem legíveis.
+   Menu preto, calendário e barra direita 3D ficam fora (sem main) */
+main .kpi,main .panel{
+ background:
+  linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.055) 34%,rgba(255,255,255,.02) 58%,rgba(0,0,0,.12)),
+  linear-gradient(135deg,rgba(255,214,140,.11),rgba(255,255,255,.03) 46%,rgba(227,6,19,.09)),
+  linear-gradient(180deg,rgba(46,5,14,.30),rgba(46,5,14,.20));
+ border:1px solid rgba(255,236,205,.40);
+ box-shadow:0 20px 44px rgba(0,0,0,.44),0 5px 16px rgba(0,0,0,.30),
+  inset 0 1px 0 rgba(255,255,255,.52),inset 0 14px 22px -14px rgba(255,255,255,.38),
+  inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(0,0,0,.20),
+  inset 0 -1px 0 rgba(255,255,255,.10);
+ backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+/* cartões internos dos blocos do centro no mesmo vidro, um tom abaixo */
+main .mini,main .rank,main .row,main .map-item{
+ background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.035) 55%,rgba(0,0,0,.10));
+ border-color:rgba(255,236,205,.24);
+ box-shadow:0 7px 18px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.28);
+ backdrop-filter:blur(9px) saturate(1.25);-webkit-backdrop-filter:blur(9px) saturate(1.25)}
+main .rows .row:nth-child(even){
+ background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05) 55%,rgba(0,0,0,.08))}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
 .grid2>.panel{display:flex;flex-direction:column}
 .stack{display:grid;gap:14px;min-width:0;margin-bottom:14px}
