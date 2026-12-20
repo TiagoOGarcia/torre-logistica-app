@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline
 /* entra pela direita, rola até sumir no canto esquerdo e reaparece na direita */
 @keyframes marquee-loop{from{transform:translate(50vw,-50%)}to{transform:translate(calc(-50vw - 100%),-50%)}}
 @media(max-width:860px){.marquee-text{animation-duration:9.5s}}
-.layout{display:grid;grid-template-columns:clamp(252px,18.5vw,300px) minmax(0,1fr) clamp(220px,16vw,268px);width:100%;max-width:1920px;margin-inline:auto;min-height:calc(100vh - var(--marquee-h));min-height:calc(100dvh - var(--marquee-h))}
+.layout{display:grid;grid-template-columns:clamp(252px,18.5vw,300px) minmax(0,1fr) clamp(210px,15vw,250px);width:100%;max-width:1920px;margin-inline:auto;min-height:calc(100vh - var(--marquee-h));min-height:calc(100dvh - var(--marquee-h))}
 aside{position:sticky;top:var(--marquee-h);height:calc(100vh - var(--marquee-h));height:calc(100dvh - var(--marquee-h));padding:20px 18px;background:rgba(22,3,8,.68);backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(255,179,0,.35) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 /* menu esquerdo: preto puro #000 na coluna inteira, altura toda da tela
    (inclusive a área vazia abaixo dos itens), opaco por cima do degradê
@@ -61,7 +61,7 @@ aside.right{border-left:1px solid var(--line);overflow-y:auto;overflow-x:hidden;
 @media(max-width:1240px){aside{padding:18px 14px}aside.right{padding:18px 12px}
  .brand strong{font-size:26px}nav button{font-size:14px;padding:9px 11px}
  .cal-label{font-size:20px}.cal-month{font-size:17px}.cal-day{min-height:31px;font-size:13px}
- .side-funnel h2{font-size:22px}.fstep .fv{font-size:25px}
+ .side-funnel h2{font-size:22px}.fcube .fv{font-size:31px}
  .conf-table th{font-size:14px}}
 @media(max-width:1020px){.layout{grid-template-columns:clamp(198px,21vw,226px) minmax(0,1fr) clamp(178px,19vw,204px)}
  aside{padding:16px 12px;gap:11px}aside.right{padding:16px 10px}
@@ -72,7 +72,7 @@ aside.right{border-left:1px solid var(--line);overflow-y:auto;overflow-x:hidden;
  .cal-day{min-height:29px;font-size:12.5px;padding-bottom:8px}.cal-blank{min-height:29px}
  .cal-nav{width:28px;height:30px;min-height:30px;font-size:17px}
  .cal-hint{font-size:11px}.side-funnel{padding:12px 9px}.side-funnel h2{font-size:20px}
- .fstep{min-height:60px;padding:7px 7px}.fstep .fv{font-size:23px}.fstep .fd{font-size:10.5px}
+ .fcube .fv{font-size:28px}.fcube .fl{font-size:10px}.fmeta .fd{font-size:10px}
  .mapwrap{grid-template-columns:1fr;gap:12px}
  .map-legend{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}}
 .brand{font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:600;letter-spacing:.24em;color:var(--yellow);text-transform:uppercase;border-bottom:1px solid var(--hair);padding-bottom:12px;flex:0 0 auto}
@@ -262,19 +262,42 @@ h2 .hint{float:right;font-family:Archivo,sans-serif;font-size:11.5px;letter-spac
 .side-funnel{flex:1;display:flex;flex-direction:column;min-height:0;padding:14px 12px}
 .funnel-foot{flex:0 0 auto;font-size:11px;line-height:1.45;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 11px}
 .funnel-foot b{color:var(--yellow)}
-.side-funnel h2{margin:0 0 4px;padding:0;border-bottom:0;font-size:24px;line-height:1.05}
+.side-funnel h2{margin:0 0 4px;padding:0 0 8px;border-bottom:0;font-size:25px;line-height:1.08;text-align:center;color:var(--yellow)}
+.side-funnel h2 span{color:var(--yellow)}
 .side-funnel h2::before{display:none}
-.side-funnel .fsub{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;line-height:1.4}
+.side-funnel h2::after{content:"";position:absolute;left:50%;bottom:0;width:56px;height:3px;border-radius:2px;transform:translateX(-50%);background:linear-gradient(90deg,var(--red),var(--yellow))}
+.side-funnel .fsub{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;line-height:1.4;text-align:center}
 .funnel-wrap{position:relative;flex:1;min-height:0}
-.funnel{height:100%;overflow-y:auto;overflow-x:hidden;padding:3px 2px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin}
-.fstep{flex:1 0 auto;align-self:center;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:clamp(58px,11vh,84px);border-radius:12px;padding:9px 9px;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.20);box-shadow:0 10px 20px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.35)}
-.fstep .fv{overflow-wrap:break-word;max-width:100%}
+.funnel{height:100%;overflow-y:auto;overflow-x:hidden;padding:4px 7px 2px;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin}
+/* cubos 3D em espiral, iguais ao painel estático do WhatsApp:
+   face superior clara, frontal em degradê claro→escuro afunilando,
+   laterais escuras, sombra e glow; inclinados alternando, sem seta.
+   Número + rótulo dentro do bloco; etapa, descrição e % fora, embaixo */
+.funit{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.fcube{position:relative;width:var(--w,100%);max-width:340px;margin-inline:auto;padding-top:15px;
+ filter:drop-shadow(0 13px 13px rgba(0,0,0,.48)) drop-shadow(0 0 11px var(--glow,rgba(255,179,0,.30)))}
+.funit:nth-child(odd) .fcube{transform:rotate(-1.7deg) translateX(-3px)}
+.funit:nth-child(even) .fcube{transform:rotate(1.7deg) translateX(3px)}
+.fc-top{position:absolute;left:0;right:0;top:0;height:16px;clip-path:polygon(0 100%,5.5% 0,94.5% 0,100% 100%);
+ background:linear-gradient(100deg,var(--ctop),var(--c1) 62%,var(--c2))}
+.fc-front{position:relative;clip-path:polygon(0 0,100% 0,92.5% 100%,7.5% 100%);
+ background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 34%),
+ linear-gradient(112deg,var(--c1) 0%,var(--c2) 54%,var(--c3) 100%);
+ padding:9px 16px 12px;text-align:center;color:var(--cink,#fff)}
+.fc-side{position:absolute;top:15px;bottom:0;width:100%;pointer-events:none}
+.fc-side.left{left:0;clip-path:polygon(0 0,7.5% 100%,12% 100%,3.5% 0);
+ background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.05))}
+.fc-side.right{right:0;clip-path:polygon(100% 0,92.5% 100%,88% 100%,96.5% 0);
+ background:linear-gradient(270deg,rgba(0,0,0,.46),rgba(0,0,0,.05))}
+.fcube .fv{font-family:"Barlow Condensed",sans-serif;font-size:36px;font-weight:700;line-height:1.02;
+ font-variant-numeric:tabular-nums;overflow-wrap:break-word;max-width:100%;color:var(--cval,var(--cink,#fff));
+ text-shadow:0 1px 3px rgba(0,0,0,.30)}
+.fcube .fl{font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;line-height:1.3;margin-top:2px}
+.fmeta{position:relative;text-align:center;padding:7px 38px 2px}
+.fmeta .fs{display:block;font-size:13.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#fff;line-height:1.3}
+.fmeta .fd{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);line-height:1.4;margin-top:1px;overflow-wrap:anywhere}
+.fmeta .fpct{position:absolute;right:0;top:8px;font-size:13px;font-weight:900;color:var(--yellow);font-variant-numeric:tabular-nums}
 .funnel-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center;line-height:1.5;padding:16px 6px;min-height:130px;font-size:14px}
-.fstep:nth-child(odd){transform:rotate(-1.1deg)}
-.fstep:nth-child(even){transform:rotate(1.1deg)}
-.fstep .fl{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;opacity:.92;line-height:1.35}
-.fstep .fv{font-family:"Barlow Condensed",sans-serif;font-size:27px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.35)}
-.fstep .fd{font-size:11px;font-weight:700;opacity:.95;line-height:1.35}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .tools input{flex:1 1 min(240px,100%);min-height:42px;border-radius:10px;border:1px solid var(--hair);background:rgba(0,0,0,.30);color:#fff;padding:0 14px;outline:none;min-width:0;font-size:14px}
 .tools input::placeholder{color:var(--faint)}
@@ -407,8 +430,8 @@ footer{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:20px;paddi
  .side-funnel{flex:none;min-height:0;width:100%}
  .funnel-wrap{flex:none}
  .funnel{height:auto;overflow:visible}
- .fstep{flex:none;min-height:72px;padding:10px 9px}
- .fstep .fv{font-size:26px}
+ .funit{flex:none}
+ .fcube .fv{font-size:34px}
  .funnel-empty{padding:16px 6px}
  main{padding:20px 14px 40px}
  .topbar{margin-bottom:18px;padding-bottom:14px}
@@ -1084,17 +1107,30 @@ function funnelFoot(){
   var anyErr=liveErr.flv||liveErr.pereciveis||liveErr.expedicao;
   return '<div class="funnel-foot"><span class="dot'+(anyErr?' off':'')+'"></span><b>FLV, Perecíveis e Expedição ao vivo</b><br>atualiza sozinho a cada 60s</div>';
 }
+/* etapa: [etapa, número grande, rótulo dentro do bloco, descrição fora, % fora] */
 function funnelBlock(sub,steps){
-  var widths=[100,92,84,76,68];
-  var cols=['linear-gradient(135deg,#f7b733,#e07b00)','linear-gradient(135deg,#f0832e,#d63a1e)','linear-gradient(135deg,#d81e26,#8f0a12)','linear-gradient(135deg,#7c3aed,#4c1d95)','linear-gradient(135deg,#57101d,#2a050d)'];
+  var widths=[100,93,86,79,70];
+  /* amarelo INÍCIO, laranja MEIO, vermelho FIM, roxo BDV/QUALIDADE, vinho TEMPO TOTAL */
+  var cols=[
+    '--ctop:#fff3bd;--c1:#ffd94d;--c2:#f7b733;--c3:#b96a00;--cink:#331a00;--glow:rgba(255,179,0,.38)',
+    '--ctop:#ffd9ae;--c1:#ffb26b;--c2:#f0832e;--c3:#a8320f;--cink:#fff;--glow:rgba(240,131,46,.36)',
+    '--ctop:#ffc2c2;--c1:#ff8f8f;--c2:#d81e26;--c3:#6e060e;--cink:#fff;--glow:rgba(227,6,19,.40)',
+    '--ctop:#e2d4ff;--c1:#c4a6ff;--c2:#7c3aed;--c3:#34105f;--cink:#fff;--glow:rgba(124,58,237,.42)',
+    '--ctop:#b05268;--c1:#8a2438;--c2:#57101d;--c3:#20030b;--cink:#fff;--cval:#FFB300;--glow:rgba(227,6,19,.30)'];
   return '<section class="panel side-funnel"><h2>Tempo da <span>Operação</span></h2><div class="fsub">'+esc(sub)+'</div>'
    +'<div class="funnel-wrap"><div class="funnel">'
    +steps.map(function(st,i){
      var last=(i===steps.length-1);
      var w=last?widths[4]:widths[Math.min(i,3)];
-     var bg=last?cols[4]:cols[Math.min(i,3)];
-     return '<div class="fstep" style="width:'+w+'%;background:'+bg+'">'
-     +'<div class="fl">'+st[0]+'</div><div class="fv">'+st[1]+'</div>'+(st[2]?'<div class="fd">'+st[2]+'</div>':'')+'</div>'}).join('')
+     var col=last?cols[4]:cols[Math.min(i,3)];
+     return '<div class="funit"><div class="fcube" style="--w:'+w+'%;'+col+'">'
+     +'<i class="fc-top"></i><div class="fc-front"><div class="fv">'+esc(st[1])+'</div>'
+     +'<div class="fl">'+esc(st[2])+'</div></div>'
+     +'<i class="fc-side left"></i><i class="fc-side right"></i></div>'
+     +'<div class="fmeta"><span class="fs">'+esc(st[0])+'</span>'
+     +(st[3]?'<span class="fd">'+esc(st[3])+'</span>':'')
+     +(st[4]?'<span class="fpct">'+esc(st[4])+'</span>':'')
+     +'</div></div>'}).join('')
    +'</div></div></section>'+funnelFoot();
 }
 /* tempos da tela ativa, para o funil da lateral */
@@ -1102,12 +1138,16 @@ function funnelSteps(id){
   if(id==='expedicao'){
     var d=expData();if(!d)return null;
     var c=d.counts_carr,f=d.funil||{};
+    var pct=function(n){return d.total_carregamentos?Math.round(n/d.total_carregamentos*100)+'%':''};
+    var totalDesc=f.total_desc||'14:00 → agora';
+    if(totalDesc.indexOf('agora')>=0)totalDesc+=' • em andamento';
     return [
-      ['Início',String(d.total_carregamentos),'carregamentos · '+d.total_lojas+' lojas'],
-      ['Meio',String(c['EM CONFERÊNCIA']||0),'em conferência · tempo médio '+(f.meio_media_min!=null?fmtDur(f.meio_media_min):'—')],
-      ['Fim',String(c['LIBERADO']||0),'liberados · média até liberar '+(f.fim_media_min!=null?fmtDur(f.fim_media_min):'—')],
-      ['BDV',String(c['BDV']||0),'carregamentos · média '+(f.bdv_media_min!=null?fmtDur(f.bdv_media_min):'—')],
-      ['Tempo Total da Operação',f.total_min==null?'—':fmtDur(f.total_min),f.total_desc||'14:00 → agora']
+      ['Início',String(d.total_carregamentos),'carregamentos',d.total_lojas+' lojas no dia',pct(d.total_carregamentos)],
+      ['Meio',String(c['EM CONFERÊNCIA']||0),'em conferência','tempo médio: '+(f.meio_media_min!=null?fmtDur(f.meio_media_min):'—'),pct(c['EM CONFERÊNCIA']||0)],
+      ['Fim',String(c['LIBERADO']||0),'liberados','média total: '+(f.fim_media_min!=null?fmtDur(f.fim_media_min):'—'),pct(c['LIBERADO']||0)],
+      ['BDV',f.bdv_media_min==null?'—':fmtDur(f.bdv_media_min),'média do BDV',
+        'tempo total: '+(f.bdv_total_min==null?'—':fmtDur(f.bdv_total_min))+' • '+(f.bdv_feitos||0)+' BDV feitos',''],
+      ['Tempo Total da Operação',f.total_min==null?'—':fmtDur(f.total_min),'tempo total',totalDesc,'']
     ];
   }
   var dd=dataset(id);if(!dd)return null;
@@ -1122,19 +1162,19 @@ function funnelSteps(id){
   var encerrada=c.presentes>0&&c.recebidos>=c.presentes;
   var totalOp=chegadas.length?(((encerrada||isHist())&&termos.length?Math.max.apply(null,termos):c.nowM)-Math.min.apply(null,chegadas)):null;
   var steps=[
-    ['Início',c.presentes+' carros','presentes no CD'],
-    ['Meio',meio==null?'—':fmtDur(meio),'média chegada → docado'],
-    ['Fim',fim==null?'—':fmtDur(fim),'média chegada → termo']
+    ['Início',String(c.presentes),'carros','presentes no CD',c.presentes?'100%':''],
+    ['Meio',meio==null?'—':fmtDur(meio),'média até docar','chegada → docado',''],
+    ['Fim',fim==null?'—':fmtDur(fim),'média até finalizar','chegada → termo','']
   ];
   if(id==='flv'){
     var qual=avg(cars.filter(function(x){return parseHM(x.termo_qualidade)!=null}).map(function(x){
       var ini=parseHM(x.termo_qualidade),te=parseHM(x.termo);
       var ff=(x.status==='FINALIZADA'||x.status==='DEVOLVIDO')&&te!=null?te:c.nowM;
       return ff>=ini?ff-ini:null}).filter(function(v){return v!=null}));
-    steps.push(['Qualidade',qual==null?'—':fmtDur(qual),'média da avaliação']);
+    steps.push(['Qualidade',qual==null?'—':fmtDur(qual),'média da avaliação','tempo na qualidade','']);
   }
-  steps.push(['Tempo Total da Operação',totalOp==null?'—':fmtDur(totalOp),
-    encerrada?'operação encerrada':(isHist()?'fim do dia · histórico':'em andamento')]);
+  steps.push(['Tempo Total da Operação',totalOp==null?'—':fmtDur(totalOp),'tempo total',
+    encerrada?'operação encerrada':(isHist()?'fim do dia · histórico':'em andamento'),'']);
   return steps;
 }
 function renderSideFunnel(){
