@@ -841,7 +841,10 @@ function mapExpedicao(rows,targetKey){
       return {regiao:reg,lojas:e.lojas,carregamentos:placas.length,liberados:lib,
         pct:placas.length?Math.round(100*lib/placas.length):0};
     });
-  var durs={'EM CONFERENCIA':[],'LIBERADO':[],'BDV':[]};
+  /* BDV fora daqui: o tempo do BDV não usa HR INICIAL → HR FINAL
+     (incluía a conferência antes do BDV); é cronometrado pelas
+     leituras ao vivo da sessão, em cronometrarBdv() */
+  var durs={'EM CONFERENCIA':[],'LIBERADO':[]};
   Object.keys(byPlate).forEach(function(p){
     var inis=byPlate[p].map(function(x){return x.hr_inicial}).filter(function(v){return v!=null});
     var fins=byPlate[p].map(function(x){return x.hr_final}).filter(function(v){return v!=null});
@@ -866,16 +869,17 @@ function mapExpedicao(rows,targetKey){
   return {
     data:dateStr,dia_anterior:monitored<todayKey,
     total_lojas:day.length,total_carregamentos:Object.keys(byPlate).length,
-    counts:counts,counts_carr:countsCarr,por_conferente:porConferente,
+    counts:counts,counts_carr:countsCarr,loadings:loadings,por_conferente:porConferente,
     por_regiao:porRegiao,liberado:counts['LIBERADO']||0,
     carr_liberado:countsCarr['LIBERADO']||0,
     carr_em_conf:countsCarr['EM CONFERÊNCIA']||0,carr_pendentes:pendentes,
     all_liberado:allLib,
     funil:{meio_media_min:avg(durs['EM CONFERENCIA']),meio_n:durs['EM CONFERENCIA'].length,
       fim_media_min:avg(durs['LIBERADO']),fim_n:durs['LIBERADO'].length,
-      bdv_media_min:avg(durs['BDV']),
-      bdv_total_min:durs['BDV'].length?durs['BDV'].reduce(function(a,b){return a+b},0):null,
-      bdv_feitos:durs['BDV'].length,bdv_em_andamento:countsCarr['BDV']||0,
+      /* preenchidos por cronometrarBdv() na leitura ao vivo; no
+         Histórico não há leituras do dia, então fica "— · 0 feitos" */
+      bdv_media_min:null,bdv_total_min:null,
+      bdv_feitos:0,bdv_em_andamento:countsCarr['BDV']||0,
       total_min:totalMin,
       total_desc:!day.length?'sem programação':(totalMin==null
         ?(targetKey?'sem hora final lançada':'começa às 14:00')
@@ -1028,14 +1032,58 @@ function loadSheetJSONP(id){
     document.head.appendChild(script);
   });
 }
+/* ---------- tempo do BDV cronometrado pelas leituras (sessão) ----------
+   Igual ao painel do WhatsApp: a planilha não tem a hora da mudança
+   para BDV, então o cronômetro é pelas leituras ao vivo nesta sessão:
+   registra quando o carregamento (placa) entra em BDV e fecha a
+   duração quando ele sai para LIBERADO. Média = soma das durações
+   fechadas / quantidade de BDV feitos; tempo total = soma. Quem
+   ainda está em BDV não entra na média — só conta quando liberar.
+   A primeira leitura da operação só semeia a base: quem já estava em
+   BDV ao abrir o site não teve a entrada observada, então não entra
+   na média ao liberar (mesmo padrão do popup de chegada). Virada da
+   operação (a data monitorada muda) zera o cronômetro. */
+var bdvSessao={data:null,base:true,emBdv:{},semEntrada:{},duracoes:[]};
+function cronometrarBdv(exp,agora){
+  if(!exp||!exp.funil)return;
+  if(bdvSessao.data!==exp.data)
+    bdvSessao={data:exp.data,base:true,emBdv:{},semEntrada:{},duracoes:[]};
+  var loadings=exp.loadings||{};
+  Object.keys(loadings).forEach(function(p){
+    var st=loadings[p];
+    if(st==='BDV'){
+      if(bdvSessao.base)bdvSessao.semEntrada[p]=1;
+      else if(!(p in bdvSessao.emBdv)&&!bdvSessao.semEntrada[p])
+        bdvSessao.emBdv[p]=agora.getTime();
+    }else if(st==='LIBERADO'){
+      if(p in bdvSessao.emBdv){
+        bdvSessao.duracoes.push(Math.round((agora.getTime()-bdvSessao.emBdv[p])/60000));
+        delete bdvSessao.emBdv[p];
+      }
+      delete bdvSessao.semEntrada[p];
+    }else{
+      /* saiu do BDV para outro status (correção na planilha):
+         cancela o cronômetro; se voltar ao BDV, a entrada é de novo */
+      delete bdvSessao.emBdv[p];
+      delete bdvSessao.semEntrada[p];
+    }
+  });
+  bdvSessao.base=false;
+  var total=bdvSessao.duracoes.reduce(function(a,b){return a+b},0);
+  exp.funil.bdv_feitos=bdvSessao.duracoes.length;
+  exp.funil.bdv_total_min=bdvSessao.duracoes.length?total:null;
+  exp.funil.bdv_media_min=bdvSessao.duracoes.length
+    ?Math.round(total/bdvSessao.duracoes.length):null;
+}
 function fetchSheet(id){
   if(loading[id])return Promise.resolve();
   loading[id]=true;renderNav();
   return loadSheetJSONP(id).then(function(resp){
     var rows=gvizRows(resp.table);
     if(id==='expedicao'){
-      var d=mapExpedicao(rows);
-      live[id]={cars:d.cars,exp:d,at:new Date(),dateStr:d.data,rows:rows};
+      var d=mapExpedicao(rows),at=new Date();
+      cronometrarBdv(d,at);   /* tempo do BDV pelas leituras da sessão */
+      live[id]={cars:d.cars,exp:d,at:at,dateStr:d.data,rows:rows};
     }else{
       var cars=(id==='flv'?mapFLV(rows):mapPereciveis(rows));
       live[id]={cars:cars,at:new Date(),dateStr:todaySP(),rows:rows};
