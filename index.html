@@ -884,16 +884,34 @@ function mapExpedicao(rows,targetKey){
     if(d!=null&&durs[loadings[p]])durs[loadings[p]].push(d);
   });
   var allLib=day.length>0&&day.every(function(x){return x.status_norm==='LIBERADO'});
+  /* Tempo Total da Operação (Tiago, 2026-12-20): das 14:00 do dia da
+     operação até finalizar a planilha, mesmo virando para o dia
+     seguinte (14:00 → 03:00 = 13h). Finalizada p/ o relógio = tudo
+     LIBERADO **e** HR FINAL lançada em todas as lojas. Se a última
+     HR FINAL lançada for antes da virada (ex.: 23:49) mas ainda houver
+     LIBERADO sem HR FINAL, o relógio NÃO para nela: enquanto não
+     finalizar, conta até agora, atravessando a meia-noite (o dia
+     monitorado continua sendo o da operação, então start é o 14:00
+     dele e "agora" já cai no dia seguinte). Ao finalizar tudo, para
+     na última HR FINAL — se ela for de madrugada (menor que 14:00),
+     conta como dia seguinte (ver ultimaFinal abaixo). */
+  var semHrFinal=day.some(function(x){
+    return x.status_norm==='LIBERADO'&&x.hr_final==null});
+  var finalizada=allLib&&!semHrFinal;
   var start=Date.UTC(my,mm2-1,md,14,0);
   var nowPseudo=Date.UTC(anoAtual,+nowP.month-1,+nowP.day,+nowP.hour,+nowP.minute);
   var end=nowPseudo;
-  if(allLib||targetKey){
-    /* histórico: tempos finais do dia — o relógio para na última
-       HR FINAL lançada, nunca no "agora" */
+  if(finalizada||targetKey){
+    /* finalizada ou histórico: o relógio para na última HR FINAL
+       lançada, nunca no "agora" */
     var finsDay=day.map(function(x){return x.hr_final}).filter(function(v){return v!=null});
     if(finsDay.length){
-      end=Date.UTC(my,mm2-1,md,0,0)+Math.max.apply(null,finsDay)*60000;
-      if(end<start)end+=86400000;
+      /* última HR FINAL na linha do tempo da operação: hora menor
+         que 14:00 é madrugada do dia seguinte (+1440) — sem isso, o
+         max cru pararia num 23:49 mesmo havendo final às 03:00 */
+      var ultimaFinal=Math.max.apply(null,finsDay.map(function(v){
+        return v<840?v+1440:v}));
+      end=Date.UTC(my,mm2-1,md,0,0)+ultimaFinal*60000;
     }else if(targetKey)end=start; /* sem hora final: total fica "—" abaixo */
   }
   var totalMin=day.length&&end>start?Math.round((end-start)/60000):null;
@@ -914,7 +932,8 @@ function mapExpedicao(rows,targetKey){
       total_min:totalMin,
       total_desc:!day.length?'sem programação':(totalMin==null
         ?(targetKey?'sem hora final lançada':'começa às 14:00')
-        :(allLib?'14:00 → último liberado':(targetKey?'14:00 → última hora final':'14:00 → agora')))},
+        :(finalizada?'14:00 → último liberado':(targetKey?'14:00 → última hora final'
+          :(allLib&&semHrFinal?'14:00 → agora · falta HR FINAL':'14:00 → agora'))))},
     cars:day.map(function(x){return {data:x.data,loja:x.loja,placa:x.placa,
       conferente:x.conferente,status_raw:disp(x.status_norm),
       hr_inicial:x.hr_inicial==null?'':fmtClock(x.hr_inicial),
